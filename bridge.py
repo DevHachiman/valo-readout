@@ -39,109 +39,114 @@ MESSAGES = {
     "Collegato come %s#%s  region=%s shard=%s build=%s":
         "Connected as %s#%s  region=%s shard=%s build=%s",
     "Incontri salvati: %d partite, %d giocatori":
-        "Encounters saved: %d matches, %d players",
+        "Saved encounters: %d matches, %d players",
     "Tolte %d lobby non ranked dagli incontri":
-        "Dropped %d non-ranked lobbies from the encounters",
+        "Removed %d non-ranked lobbies from encounters",
     "Icone dei rank scaricate: %d":
         "Rank icons downloaded: %d",
     "Tolte %d lobby mai finite (dodge o remake)":
-        "Dropped %d lobbies that never finished (dodge or remake)",
-    "Cache partite: %d gia' analizzate":
-        "Match cache: %d already analysed",
-    "Cache lobby: %d partite gia' lette":
-        "Lobby cache: %d matches already read",
+        "Removed %d unfinished lobbies (dodge or remake)",
+    "Cache partite: %d":
+        "Match cache: %d",
+    "Cache lobby: %d partite":
+        "Lobby cache: %d matches",
     "Cronologia competitive non leggibile: %s":
-        "Competitive history not readable: %s",
+        "Can't read competitive history: %s",
     "Match %s non leggibile: %s":
-        "Match %s not readable: %s",
-    "Act in corso: %d da Riot, %d dall'archivio, medie su %d "
-    "(Riot ne dichiara %d)":
-        "Current act: %d from Riot, %d from the archive, averages over %d "
-        "(Riot declares %d)",
-    "Account cambiato: ora sei %s#%s":
-        "Account changed: you are now %s#%s",
+        "Can't read match %s: %s",
+    "Act in corso: %d da Riot, %d da HenrikDev, medie su %d "
+    "(Riot ne riporta %d)":
+        "Current act: %d from Riot, %d from HenrikDev, averages over %d "
+        "(Riot reports %d)",
+    "Cambio account: %s#%s":
+        "Account switched: %s#%s",
     "Aggiorno statistiche":
         "Refreshing stats",
     "Aggiorno statistiche (%s)":
         "Refreshing stats (%s)",
     "Aggiornamento statistiche fallito: %s":
         "Stats refresh failed: %s",
-    "Riot ci frena, riprovo fra %.0fs (%d di 3)":
-        "Riot is throttling us, retrying in %.0fs (%d of 3)",
-    "La presenza non contiene sessionLoopState. Passo agli endpoint "
-    "sul mio puuid per capire se sono in partita.":
-        "Presence carries no sessionLoopState. Falling back to the endpoints "
-        "on my own puuid to tell whether I am in a match.",
+    "Rate limit Riot (429), riprovo tra %.0fs (%d/3)":
+        "Riot rate limit (429), retrying in %.0fs (%d/3)",
+    "sessionLoopState assente dalla presenza, uso core-game e pregame.":
+        "sessionLoopState missing from presence, using core-game and pregame.",
     "Stato partita: %s -> %s":
         "Match state: %s -> %s",
-    "Stato partita: %s -> %s (via endpoint proprio)":
-        "Match state: %s -> %s (via own endpoint)",
+    "Stato partita: %s -> %s (da core-game/pregame)":
+        "Match state: %s -> %s (from core-game/pregame)",
+    "Partita nuova: %s":
+        "New match: %s",
+    "Lobby ferma su %s con stato %s, rileggo token e identità.":
+        "Lobby stuck on %s with state %s, reloading token and identity.",
+    "Partita cambiata (%s -> %s), lobby azzerata":
+        "Match changed (%s -> %s), lobby cleared",
     "Roster partita %s (%s): %d in squadra, %d avversari":
-        "Match roster %s (%s): %d on your team, %d enemies",
-    "Partita nuova senza passare dai menu: %s":
-        "New match without going through the menus: %s",
-    "Medie: %d giocatori su %d in %.0fs (%d partite considerate, "
-    "%d in cache, %d frenate da Riot)":
-        "Averages: %d players out of %d in %.0fs (%d matches considered, "
-        "%d cached, %d throttled by Riot)",
+        "Match roster %s (%s): %d allies, %d enemies",
+    "Party di %d: %s":
+        "Party of %d: %s",
+    "Medie: %d/%d giocatori in %.0fs, %d partite, %d in cache, %d 429 da Riot":
+        "Averages: %d/%d players in %.0fs, %d matches, %d cached, %d Riot 429s",
     "Websocket: variante '%s' accettata":
         "Websocket: variant '%s' accepted",
-    "%s Resto in attesa.":
-        "%s Standing by.",
-    "%s (%s). Resto in attesa.":
-        "%s (%s). Standing by.",
-    "Il Riot Client risponde ma Valorant non e' in presenza.":
-        "The Riot Client answers but Valorant is not in presence.",
-    "Client non raggiungibile":
-        "Client not reachable",
-    "Presenza Valorant agganciata.":
-        "Valorant presence hooked.",
-    "In ascolto sulle presenze":
-        "Listening on presences",
-    "Websocket chiuso (%s). Riprovo in sottofondo.":
-        "Websocket closed (%s). Retrying in the background.",
-    "Nessuna variante websocket accettata da questo client "
-    "(build %s). Uso il polling ogni 2s: funziona, con al massimo "
-    "2 secondi di ritardo sul cambio di stato.":
-        "No websocket variant accepted by this client (build %s). Falling "
-        "back to polling every 2s: it works, with at most 2 seconds of delay "
-        "on state changes.",
+    "%s In attesa.":
+        "%s Waiting.",
+    "%s (%s). In attesa.":
+        "%s (%s). Waiting.",
+    "Riot Client attivo, Valorant assente dalla presenza.":
+        "Riot Client up, Valorant not in presence.",
+    "API locale non raggiungibile":
+        "Local API unreachable",
+    "Presenza Valorant trovata.":
+        "Valorant presence found.",
+    "Websocket presenze attivo":
+        "Presence websocket up",
+    "Websocket chiuso (%s), riprovo in background.":
+        "Websocket closed (%s), retrying in background.",
+    "Websocket rifiutato dal client (build %s), uso polling ogni 2s.":
+        "Websocket rejected by the client (build %s), polling every 2s.",
     "Dashboard collegato (%d attivi)":
         "Dashboard connected (%d active)",
     "Dashboard scollegato (%d attivi)":
         "Dashboard disconnected (%d active)",
     "Chiusura richiesta dal dashboard.":
         "Shutdown requested from the dashboard.",
-    "Chiave HenrikDev accettata e salvata.":
-        "HenrikDev key accepted and saved.",
-    "Chiave HenrikDev salvata. L'archivio non conosce ancora "
-    "questo account: si popola dopo la prossima partita.":
-        "HenrikDev key saved. The archive does not know this account yet: "
-        "it fills in after the next match.",
+    "Richiesta a %s bloccata, origine %s":
+        "Request to %s blocked, origin %s",
+    "Chiave HenrikDev salvata.":
+        "HenrikDev key saved.",
+    "Chiave HenrikDev salvata. Account non ancora su HenrikDev.":
+        "HenrikDev key saved. Account not on HenrikDev yet.",
+    "Regione '%s' dal client non valida per Valorant, serve ShooterGame.log.":
+        "Client reports region '%s', not valid for Valorant. ShooterGame.log "
+        "is needed.",
+    "Regione corretta: %s/%s invece di %s/%s":
+        "Region corrected: %s/%s instead of %s/%s",
+    "Versione %s disponibile (installata: %s)":
+        "Version %s available (installed: %s)",
+    "Update fallito: %s":
+        "Update failed: %s",
+    "Aggiornato alla versione %s, riavvio.":
+        "Updated to version %s, restarting.",
     "avvio": "startup",
     "richiesta manuale": "manual request",
     "dal dashboard": "from the dashboard",
-    "fine partita": "match over",
+    "riprovo dopo un errore": "retry after an error",
+    "fine partita": "match end",
     "cambio account": "account switch",
     "chiave nuova": "new key",
     "periodico": "periodic",
-    "archivio": "archive",
-    "unione": "both sources",
-    "connessione rifiutata": "connection refused",
-    "rifiutata": "rejected",
+    "nuova": "new",
     "vuota": "empty",
-    "Lockfile non trovato. Avvia il Riot Client e riprova.":
-        "Lockfile not found. Start the Riot Client and try again.",
-    "Regione non rilevata. Entra una volta nel menu di Valorant, oppure "
-    "imposta le variabili d'ambiente VALO_REGION e VALO_SHARD.":
-        "Region not detected. Enter the Valorant menu once, or set the "
-        "VALO_REGION and VALO_SHARD environment variables.",
-    "Versione client non rilevata. Avvia Valorant e riprova.":
-        "Client version not detected. Start Valorant and try again.",
-    "Il Riot Client e' aperto ma Valorant no. Avvia Valorant e "
-    "aspetta di essere nel menu principale.":
-        "The Riot Client is open but Valorant is not. Start Valorant and wait "
-        "until you are in the main menu.",
+    "Riot Client non avviato (lockfile assente).":
+        "Riot Client not running (no lockfile).",
+    "Regione non rilevata. Entra nel menu di Valorant o imposta VALO_REGION "
+    "e VALO_SHARD.":
+        "Region not detected. Open the Valorant menu or set VALO_REGION and "
+        "VALO_SHARD.",
+    "Versione client non rilevata.":
+        "Client version not detected.",
+    "Valorant non è avviato.":
+        "Valorant is not running.",
 }
 
 
@@ -167,7 +172,7 @@ class UILogHandler(logging.Handler):
         try:
             english = tr_en(str(record.msg))
             return english % tuple(
-                tr_en(a) if isinstance(a, str) else a for a in args
+                tr_en(a) if isinstance(a, str) else getattr(a, "en", a) for a in args
             ) if args else english
         except Exception:
             return record.getMessage()
@@ -175,8 +180,8 @@ class UILogHandler(logging.Handler):
 HERE = Path(__file__).resolve().parent
 WEB_DIR = HERE / "web"
 
-UI_VERSION = "74"
-APP_VERSION = "2.0"
+UI_VERSION = "75"
+APP_VERSION = "2.1"
 
 RELEASE_API = ("https://api.github.com/repos/DevHachiman/valo-readout/releases/latest")
 RELEASE_PAGE = "https://github.com/DevHachiman/valo-readout/releases/latest"
@@ -269,9 +274,9 @@ MISSING_PAGE = """<!DOCTYPE html><html lang="it"><meta charset="utf-8">
 padding:56px 32px;max-width:660px}}b{{color:#f0a23c}}code{{color:#f0a23c}}
 p{{color:#7d8f94}}</style>
 <p><b>Manca index.html.</b></p>
-<p>Il ponte è partito ma non trova il dashboard. Mettilo in una di queste posizioni:</p>
+<p>bridge.py non trova index.html. Deve stare in uno di questi percorsi:</p>
 <p><code>{a}</code><br><code>{b}</code></p>
-<p>Poi ricarica questa pagina. Il ponte non va riavviato.</p>
+<p>Poi ricarica la pagina.</p>
 </html>"""
 
 
@@ -387,11 +392,7 @@ def attesa_429(exc: aiohttp.ClientResponseError, tentativo: int) -> float:
 
 def short_error(exc: BaseException) -> str:
     if isinstance(exc, aiohttp.ClientConnectorError):
-        host = getattr(exc, "host", "") or ""
-        cause = getattr(getattr(exc, "os_error", None), "strerror", "") or ""
-        if host:
-            return f"{host} non raggiungibile" + (f" ({cause})" if cause else "")
-        return "connessione rifiutata" + (f" ({cause})" if cause else "")
+        return f"{exc.host}:{exc.port} {type(exc.os_error).__name__}"
     text = str(exc)
     return re.sub(r"\s*ssl:<[^>]*>", "", text).strip() or type(exc).__name__
 
@@ -454,10 +455,17 @@ class Henrik:
                 self.key = HENRIK_KEY_FILE.read_text(encoding="utf-8").strip()
         self._calls: list[float] = []
         self._lock = asyncio.Lock()
+        self.vivo: bool | None = None
+        self._ko = 0
 
     @property
     def enabled(self) -> bool:
         return bool(self.key)
+
+    def _risposta(self, ok: bool) -> None:
+        self._ko = 0 if ok else self._ko + 1
+        if ok or self._ko >= 2:
+            self.vivo = ok
 
     async def adopt(self, key: str, region: str, puuid: str) -> str:
         key = key.strip()
@@ -470,8 +478,6 @@ class Henrik:
                 params={"mode": "competitive", "size": "1"},
             ) as r:
                 esito = ""
-                if r.status in (401, 403):
-                    return "rifiutata"
                 if r.status == 404:
                     esito = "nuovo"
                 elif r.status != 200:
@@ -484,10 +490,9 @@ class Henrik:
             HENRIK_KEY_FILE.write_text(key, encoding="utf-8")
         self.key = key
         if esito == "nuovo":
-            LOG.info("Chiave HenrikDev salvata. L'archivio non conosce ancora "
-                     "questo account: si popola dopo la prossima partita.")
+            LOG.info("Chiave HenrikDev salvata. Account non ancora su HenrikDev.")
         else:
-            LOG.info("Chiave HenrikDev accettata e salvata.")
+            LOG.info("Chiave HenrikDev salvata.")
         return esito
 
     async def _throttle(self) -> None:
@@ -511,11 +516,13 @@ class Henrik:
                 url, headers={"Authorization": self.key},
                 params={"mode": "competitive", "size": str(size)},
             ) as r:
+                self._risposta(r.status < 500)
                 if r.status != 200:
                     LOG.debug("Henrik %s -> http %s", puuid[:8], r.status)
                     return None
                 body = await r.json(content_type=None)
         except Exception as exc:
+            self._risposta(False)
             LOG.debug("Henrik %s non raggiungibile: %s", puuid[:8], short_error(exc))
             return None
 
@@ -632,11 +639,11 @@ class Lockfile:
     @classmethod
     def read(cls) -> "Lockfile":
         if not LOCKFILE_PATH.exists():
-            raise BridgeError("Lockfile non trovato. Avvia il Riot Client e riprova.")
+            raise BridgeError("Riot Client non avviato (lockfile assente).")
         parts = LOCKFILE_PATH.read_text(encoding="utf-8").strip().split(":")
         if len(parts) != 5:
-            raise BridgeError(f"Lockfile in formato inatteso: {parts!r}",
-                              f"Lockfile in unexpected format: {parts!r}")
+            raise BridgeError(f"Lockfile non valido: {len(parts)} campi invece di 5.",
+                              f"Invalid lockfile: {len(parts)} fields instead of 5.")
         return cls(parts[0], int(parts[1]), int(parts[2]), parts[3], parts[4])
 
 
@@ -720,12 +727,8 @@ class RiotClient:
             await self.refresh_tokens()
         except aiohttp.ClientConnectorError:
             raise BridgeError(
-                f"Il lockfile indica la porta {self.lock.port} ma nessuno risponde. "
-                "Di solito e' un lockfile vecchio: chiudi del tutto Valorant e il "
-                "Riot Client, riaprili, poi riavvia il ponte.",
-                f"The lockfile points at port {self.lock.port} but nobody answers. "
-                "Usually it is a stale lockfile: close Valorant and the Riot "
-                "Client completely, reopen them, then restart the bridge."
+                f"Lockfile vecchio, porta {self.lock.port} chiusa. Riavvia il Riot Client.",
+                f"Stale lockfile, port {self.lock.port} closed. Restart the Riot Client."
             ) from None
         await self.load_identity()
         await self.detect_region()
@@ -740,9 +743,7 @@ class RiotClient:
             data = await self.local_get("/entitlements/v1/token")
         except aiohttp.ClientResponseError as exc:
             if exc.status in (400, 401, 403, 404, 503):
-                raise BridgeError(
-                    "Il Riot Client e' aperto ma Valorant no. Avvia Valorant e "
-                    "aspetta di essere nel menu principale.") from None
+                raise BridgeError("Valorant non è avviato.") from None
             raise
         self.access_token = data["accessToken"]
         self.entitlement = data["token"]
@@ -775,12 +776,11 @@ class RiotClient:
                 self.region, self.shard = region, shard
                 return
             if region:
-                LOG.warning("Il client dichiara la regione '%s', che Valorant non "
-                            "usa. Serve il log del gioco per saperlo con certezza.",
-                            region)
+                LOG.warning("Regione '%s' dal client non valida per Valorant, "
+                            "serve ShooterGame.log.", region)
         raise BridgeError(
-            "Regione non rilevata. Entra una volta nel menu di Valorant, oppure "
-            "imposta le variabili d'ambiente VALO_REGION e VALO_SHARD."
+            "Regione non rilevata. Entra nel menu di Valorant o imposta VALO_REGION "
+            "e VALO_SHARD."
         )
 
     async def redetect_region(self) -> bool:
@@ -809,7 +809,7 @@ class RiotClient:
                 d = await r.json()
                 self.client_version = d["data"]["riotClientVersion"]
                 return
-        raise BridgeError("Versione client non rilevata. Avvia Valorant e riprova.")
+        raise BridgeError("Versione client non rilevata.")
 
     @staticmethod
     def _log_search(pattern: str) -> "re.Match[str] | None":
@@ -830,6 +830,7 @@ class State:
     error: str | None = None
     error_en: str | None = None
     henrik: bool = False
+    henrik_up: bool | None = None
     henrik_key: str = ""
     tier_icons: bool = False
     mock: bool = False
@@ -843,6 +844,7 @@ class State:
     matches: list[dict[str, Any]] = field(default_factory=list)
     acts: list[dict[str, Any]] = field(default_factory=list)
     map_art: dict[str, str] = field(default_factory=dict)
+    agent_art: dict[str, str] = field(default_factory=dict)
     updated_at: float = 0.0
 
     def to_json(self) -> dict[str, Any]:
@@ -851,6 +853,7 @@ class State:
             "error": self.error,
             "errorEn": self.error_en or self.error,
             "henrik": self.henrik,
+            "henrikUp": self.henrik_up,
             "tierIcons": self.tier_icons,
             "henrikKey": self.henrik_key,
             "mock": self.mock,
@@ -865,6 +868,7 @@ class State:
             "matches": self.matches,
             "acts": self.acts,
             "mapArt": self.map_art,
+            "agentArt": self.agent_art,
             "updatedAt": self.updated_at,
             "log": list(LOG_LINES),
         }
@@ -989,7 +993,7 @@ class Tracker:
             "why": prima.get("why") or "",
         }
         if prima.get("version") != self.state.update["version"]:
-            LOG.info("Disponibile la versione %s (hai la %s)",
+            LOG.info("Versione %s disponibile (installata: %s)",
                      self.state.update["version"], APP_VERSION)
         await self.push()
 
@@ -1007,8 +1011,11 @@ class Tracker:
                 await self._installa(stop)
             except asyncio.CancelledError:
                 raise
+            except BridgeError as exc:
+                LOG.warning("Update fallito: %s", exc)
+                await self._segna("errore", 0, "zip")
             except Exception as exc:
-                LOG.warning("Aggiornamento non riuscito: %s", short_error(exc))
+                LOG.warning("Update fallito: %s", short_error(exc))
                 await self._segna("errore", 0, short_error(exc))
 
     async def _installa(self, stop: asyncio.Event) -> None:
@@ -1091,8 +1098,8 @@ class Tracker:
                           if n.lower().rsplit("/", 1)[-1] == NOME_EXE
                           and "/" not in n.strip("/")]
                 if not dentro:
-                    raise BridgeError("lo zip non contiene l'eseguibile",
-                                      "the zip has no executable")
+                    raise BridgeError("exe non trovato nello zip",
+                                      "exe not found in the zip")
                 scritti = 0
                 with z.open(dentro[0]) as src, open(nuovo, "wb") as dst:
                     while True:
@@ -1101,8 +1108,8 @@ class Tracker:
                             break
                         scritti += len(blocco)
                         if scritti > SCARICO_MAX:
-                            raise BridgeError("l'eseguibile nello zip e' enorme",
-                                              "the executable in the zip is huge")
+                            raise BridgeError("exe nello zip oltre il limite",
+                                              "exe in the zip over the size limit")
                         dst.write(blocco)
         finally:
             temporaneo.unlink(missing_ok=True)
@@ -1145,6 +1152,7 @@ class Tracker:
 
     async def push(self) -> None:
         self.aggiorna_lato()
+        self.state.henrik_up = self.henrik.vivo
         self.state.updated_at = time.time()
         payload = json.dumps(self.state.to_json())
         dead = []
@@ -1157,10 +1165,11 @@ class Tracker:
             self.clients.discard(ws)
 
     async def fail(self, message: str, en: str = "") -> None:
-        LOG.error(message)
+        errore = BridgeError(message, en)
+        LOG.error("%s", errore)
         self.state.bridge = "error"
         self.state.error = message
-        self.state.error_en = en or tr_en(message)
+        self.state.error_en = errore.en
         await self.push()
 
 
@@ -1202,6 +1211,8 @@ class Tracker:
             ) as r:
                 d = await r.json()
                 self._agents = {a["uuid"].lower(): a["displayName"] for a in d["data"]}
+                self.state.agent_art = {a["displayName"]: a["displayIcon"]
+                                        for a in d["data"] if a.get("displayIcon")}
         with contextlib.suppress(Exception):
             async with self.riot.session.get(
                 "https://valorant-api.com/v1/gamemodes/queues"
@@ -1284,7 +1295,7 @@ class Tracker:
                 LOG.info("Tolte %d lobby non ranked dagli incontri", scartate)
                 self._save_row_cache()
             if self._row_cache:
-                LOG.info("Cache partite: %d gia' analizzate", len(self._row_cache))
+                LOG.info("Cache partite: %d", len(self._row_cache))
             if self._incontri:
                 LOG.info("Incontri salvati: %d partite, %d giocatori",
                          len(self._incontri), len(self._indice))
@@ -1388,7 +1399,7 @@ class Tracker:
             data = json.loads(PEEK_CACHE_FILE.read_text(encoding="utf-8"))
             if data.get("v") == CACHE_VERSION:
                 self._peeked = data.get("matches") or {}
-                LOG.info("Cache lobby: %d partite gia' lette", len(self._peeked))
+                LOG.info("Cache lobby: %d partite", len(self._peeked))
 
     def _save_peek_cache(self) -> None:
         with contextlib.suppress(Exception):
@@ -1639,8 +1650,8 @@ class Tracker:
             self.state.recent["source"] = "riot"
         self.state.recent["actGames"] = self.state.rank.get("actGames") or 0
 
-        LOG.info("Act in corso: %d da Riot, %d dall'archivio, medie su %d "
-                 "(Riot ne dichiara %d)", len(rows), n_arch,
+        LOG.info("Act in corso: %d da Riot, %d da HenrikDev, medie su %d "
+                 "(Riot ne riporta %d)", len(rows), n_arch,
                  self.state.recent.get("games", 0),
                  self.state.recent["actGames"])
 
@@ -1875,7 +1886,7 @@ class Tracker:
         if not self.riot.puuid or self.riot.puuid == old:
             return False
 
-        LOG.info("Account cambiato: ora sei %s#%s",
+        LOG.info("Cambio account: %s#%s",
                  self.riot.game_name, self.riot.game_tag)
         await self.riot.detect_region()
         self.state.account = {
@@ -1924,7 +1935,7 @@ class Tracker:
                             and exc.status == 429 and frenate < 3):
                         frenate += 1
                         pausa = attesa_429(exc, frenate)
-                        LOG.info("Riot ci frena, riprovo fra %.0fs (%d di 3)",
+                        LOG.info("Rate limit Riot (429), riprovo tra %.0fs (%d/3)",
                                  pausa, frenate)
                         await asyncio.sleep(pausa)
                         continue
@@ -1934,7 +1945,7 @@ class Tracker:
                         continue
                     LOG.warning("Aggiornamento statistiche fallito: %s", exc)
                     self.state.error = f"Statistiche non aggiornate: {exc}"
-                    self.state.error_en = f"Stats not refreshed: {exc}"
+                    self.state.error_en = f"Stats not refreshed: {getattr(exc, 'en', exc)}"
                     break
             await self.push()
             with contextlib.suppress(Exception):
@@ -1964,10 +1975,8 @@ class Tracker:
         loop = campo("sessionLoopState")
         if not loop:
             if not self._presence_blind:
-                LOG.info(
-                    "La presenza non contiene sessionLoopState. Passo agli endpoint "
-                    "sul mio puuid per capire se sono in partita."
-                )
+                LOG.info("sessionLoopState assente dalla presenza, uso core-game "
+                         "e pregame.")
                 self._presence_blind = True
             return False
         self._presence_blind = False
@@ -2049,7 +2058,7 @@ class Tracker:
 
         partita_nuova = bool(match_id) and match_id != self._last_match_id
         if loop != self._last_loop_state:
-            LOG.info("Stato partita: %s -> %s (via endpoint proprio)",
+            LOG.info("Stato partita: %s -> %s (da core-game/pregame)",
                      self._last_loop_state or "?", loop)
         if partita_nuova:
             LOG.info("Partita nuova: %s", match_id[:8])
@@ -2113,9 +2122,8 @@ class Tracker:
                 return
             self._lobby_ko += 1
         if self._lobby_ko == 3:
-            LOG.warning("La lobby resta su %s mentre sono in %s. "
-                        "Riaggancio l'identita' e riprovo.",
-                        (self.state.roster or {}).get("loop") or "niente",
+            LOG.warning("Lobby ferma su %s con stato %s, rileggo token e identità.",
+                        (self.state.roster or {}).get("loop") or "-",
                         self._last_loop_state)
         if self._lobby_ko >= 3 and self._lobby_ko % 3 == 0:
             with contextlib.suppress(Exception):
@@ -2143,10 +2151,13 @@ class Tracker:
         self._party_id = ""
         if (not force and loop == "INGAME" and match_id == self._roster_match
                 and self._roster_loop == "INGAME"):
+            self._avvia_medie([p["puuid"]
+                               for lato in ("allies", "enemies")
+                               for p in self.state.roster.get(lato, [])])
             return
 
         if self._roster_match and match_id != self._roster_match:
-            LOG.info("Partita cambiata (%s -> %s): tolgo la lobby precedente",
+            LOG.info("Partita cambiata (%s -> %s), lobby azzerata",
                      self._roster_match[:8], match_id[:8])
             if self.forget_roster():
                 await self.push()
@@ -2190,11 +2201,13 @@ class Tracker:
             if meta.get(key) and self.state.live.get(key) in (None, "", "—"):
                 self.state.live[key] = meta[key]
         await self.push()
+        self._avvia_medie([p["puuid"] for p in players])
 
-        if self.peek != 0 and any(p["puuid"] not in self._pstats for p in players):
-            if self._peek_task is None or self._peek_task.done():
-                self._peek_task = asyncio.create_task(
-                    self._fill_stats([p["puuid"] for p in players]))
+    def _avvia_medie(self, puuids: list[str]) -> None:
+        if self.peek == 0 or all(u in self._pstats for u in puuids):
+            return
+        if self._peek_task is None or self._peek_task.done():
+            self._peek_task = asyncio.create_task(self._fill_stats(puuids))
 
     async def mostra_party(self) -> bool:
         pid = self._presence_party
@@ -2246,11 +2259,7 @@ class Tracker:
         self._party_id = pid
         self._roster_match, self._roster_loop = "", "PARTY"
         await self.push()
-
-        if self.peek != 0 and any(p["puuid"] not in self._pstats for p in players):
-            if self._peek_task is None or self._peek_task.done():
-                self._peek_task = asyncio.create_task(
-                    self._fill_stats([p["puuid"] for p in players]))
+        self._avvia_medie([p["puuid"] for p in players])
         return True
 
     async def _coregame_roster(self, match_id: str):
@@ -2393,8 +2402,8 @@ class Tracker:
             return
         done = sum(1 for u in todo if self._pstats.get(u))
         games = sum((self._pstats.get(u) or {}).get("games", 0) for u in todo)
-        LOG.info("Medie: %d giocatori su %d in %.0fs (%d partite considerate, "
-                 "%d in cache, %d frenate da Riot)", done, len(todo),
+        LOG.info("Medie: %d/%d giocatori in %.0fs, %d partite, %d in cache, "
+                 "%d 429 da Riot", done, len(todo),
                  time.time() - started, games, len(self._peeked), self._peek_429)
         self._save_peek_cache()
 
@@ -2583,11 +2592,11 @@ class Tracker:
         return [
             {"name": "wamp", "url": base + "/",
              "kw": {"headers": hdr, "protocols": ("wamp",)}},
-            {"name": "nessun subprotocollo", "url": base + "/",
+            {"name": "plain", "url": base + "/",
              "kw": {"headers": hdr}},
             {"name": "wamp.2.json", "url": base + "/",
              "kw": {"headers": hdr, "protocols": ("wamp.2.json",)}},
-            {"name": "senza slash", "url": base,
+            {"name": "no-slash", "url": base,
              "kw": {"headers": hdr}},
         ]
 
@@ -2615,9 +2624,9 @@ class Tracker:
         async def go_idle(why: str, detail: str = "") -> None:
             if self.state.bridge != "waiting_game":
                 if detail:
-                    LOG.info("%s (%s). Resto in attesa.", why, detail)
+                    LOG.info("%s (%s). In attesa.", why, detail)
                 else:
-                    LOG.info("%s Resto in attesa.", why)
+                    LOG.info("%s In attesa.", why)
                 self.state.bridge = "waiting_game"
                 self._last_loop_state = ""
                 self.state.live = {}
@@ -2635,19 +2644,19 @@ class Tracker:
                     await self.tieni_la_lobby()
                     if not seen_once:
                         seen_once = True
-                        LOG.info("Presenza Valorant agganciata.")
+                        LOG.info("Presenza Valorant trovata.")
                     if self.state.bridge != "connected":
                         self.state.bridge = "connected"
                         await self.push()
                 else:
                     absent += 1
                     if absent == 3:
-                        await go_idle("Il Riot Client risponde ma Valorant non e' in presenza.")
+                        await go_idle("Riot Client attivo, Valorant assente dalla presenza.")
             except Exception as exc:
                 misses += 1
                 absent = 0
                 if misses == 3:
-                    await go_idle("Client non raggiungibile", short_error(exc))
+                    await go_idle("API locale non raggiungibile", short_error(exc))
                 if misses >= 3 and misses % 5 == 0:
                     with contextlib.suppress(Exception):
                         if await self.resync_identity():
@@ -2670,7 +2679,7 @@ class Tracker:
                 ) as ws:
                     await ws.send_str('[5, "OnJsonApiEvent_chat_v4_presences"]')
                     quiet = False
-                    LOG.info("In ascolto sulle presenze")
+                    LOG.info("Websocket presenze attivo")
                     async for msg in ws:
                         if msg.type != aiohttp.WSMsgType.TEXT or not msg.data.strip():
                             continue
@@ -2692,18 +2701,15 @@ class Tracker:
                 raise
             except Exception as exc:
                 if not quiet:
-                    LOG.info("Websocket chiuso (%s). Riprovo in sottofondo.", short_error(exc))
+                    LOG.info("Websocket chiuso (%s), riprovo in background.", short_error(exc))
                     quiet = True
                 await asyncio.sleep(5)
 
     async def watch_state(self) -> None:
         variant = await self.probe_websocket()
         if variant is None:
-            LOG.warning(
-                "Nessuna variante websocket accettata da questo client "
-                "(build %s). Uso il polling ogni 2s: funziona, con al massimo "
-                "2 secondi di ritardo sul cambio di stato.", self.riot.client_version,
-            )
+            LOG.warning("Websocket rifiutato dal client (build %s), uso polling "
+                        "ogni 2s.", self.riot.client_version)
             await self.poll_presence(2.0)
         else:
             await asyncio.gather(
@@ -2724,6 +2730,9 @@ class Tracker:
             await asyncio.sleep(180)
             if self._last_loop_state in ("MENUS", "", "AWAY"):
                 await self.refresh_stats("periodico")
+            elif self.henrik.enabled:
+                await self.henrik.lifetime(self.riot.puuid, self.riot.region, size=1)
+                await self.push()
 
 
 def mock_state() -> State:
@@ -2750,7 +2759,7 @@ def mock_state() -> State:
             "rrDelta": rng.randint(12, 26) if won else -rng.randint(10, 22),
         })
     s = State(bridge="connected", mock=True)
-    s.account = {"name": "Esempio", "tag": "EUW", "region": "eu"}
+    s.account = {"name": "Sample", "tag": "EUW", "region": "eu"}
     s.live = {
         "loopState": "INGAME", "loopLabel": "In partita", "queue": "Competitive",
         "map": "Ascent", "partySize": 2, "provisioning": "Matchmaking",
@@ -2818,7 +2827,7 @@ def mock_state() -> State:
         "ffa": False, "enemiesHidden": False, "side": "attacco",
         "server": "Frankfurt",
         "allies": [
-            mock_player("Esempio#EUW", "Jett", True, 27, me=True, rr=431),
+            mock_player("Sample#EUW", "Jett", True, 27, me=True, rr=431),
             mock_player("Vetta#IT1", "Omen", True, 24),
             mock_player("Corvo#900", "Killjoy", True, 19),
             mock_player("Nadir#EUW", "Sova", True, 18),
@@ -2834,7 +2843,7 @@ def mock_state() -> State:
     }
     s.rank = {
         "tier": 27, "tierName": "Radiant", "rr": 431,
-        "peakTier": 27, "peakTierName": "Radiant", "peakSeason": "Episodio 7 // Act 3",
+        "peakTier": 27, "peakTierName": "Radiant", "peakSeason": "Episode 7 // Act 3",
         "actWins": 34, "actGames": 61, "maxTier": 27,
     }
     s.tier_icons = TIER_DIR.is_dir() and any(TIER_DIR.glob("*.png"))
@@ -2867,7 +2876,7 @@ def build_app(tracker: Tracker,
         if request.path in ("/ws", "/api/quit", "/api/henrik-key",
                             "/api/refresh",
                             "/api/update") and not origin_allowed(request):
-            LOG.warning("Richiesta a %s rifiutata: arriva da %s",
+            LOG.warning("Richiesta a %s bloccata, origine %s",
                         request.path, request.headers.get("Origin"))
             return web.json_response({"ok": False, "why": "origine non ammessa"},
                                      status=403)
@@ -2992,21 +3001,11 @@ async def running_instance(session: aiohttp.ClientSession) -> str:
 
 
 def already_open(url: str, open_browser: bool) -> BridgeError:
-    riportato = False
     if open_browser:
         with contextlib.suppress(Exception):
             webbrowser.open(url)
-            riportato = True
-    return BridgeError(
-        "Il ponte era gia' aperto in un'altra finestra. "
-        + (f"Ti ho riportato il browser su {url}: " if riportato
-           else f"Il dashboard e' su {url}: ")
-        + "l'altra finestra non va chiusa.",
-        "The bridge was already open in another window. "
-        + (f"I brought your browser back to {url}: " if riportato
-           else f"The dashboard is at {url}: ")
-        + "leave that window open.",
-    )
+    return BridgeError(f"Tracker già attivo su {url}.",
+                       f"Tracker already running on {url}.")
 
 
 async def run(port: int, mock: bool, history: int, open_browser: bool,
@@ -3037,10 +3036,8 @@ async def run(port: int, mock: bool, history: int, open_browser: bool,
             await runner.cleanup()
             if await is_our_bridge(session, url):
                 raise already_open(url, open_browser) from exc
-            raise BridgeError(
-                f"La porta {port} e' occupata da un altro programma. "
-                f"Avvia con --port 7891 per usarne un'altra."
-            ) from exc
+            raise BridgeError(f"Porta {port} occupata. Avvia con --port 7891.",
+                              f"Port {port} in use. Start with --port 7891.") from exc
 
         write_instance_lock(port)
 
@@ -3235,7 +3232,7 @@ async def diagnose() -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Ponte locale per il dashboard Valorant")
+    ap = argparse.ArgumentParser(description="Tracker Valorant locale")
     ap.add_argument("--port", type=int, default=7890)
     ap.add_argument("--mock", action="store_true", help="dati finti, gioco non richiesto")
     ap.add_argument("--history", type=int, default=10,

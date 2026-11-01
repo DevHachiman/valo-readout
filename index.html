@@ -3,12 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="valo-ui" content="74">
+<meta name="valo-ui" content="75">
 <title>VALO-READOUT</title>
 <link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20256%20256'><rect%20width='256'%20height='256'%20rx='46'%20fill='%23111a1f'/><g%20fill='%23f5a63c'><rect%20x='104'%20y='20'%20width='48'%20height='66'%20rx='9'/><rect%20x='104'%20y='170'%20width='48'%20height='66'%20rx='9'/><rect%20x='20'%20y='104'%20width='66'%20height='48'%20rx='9'/><rect%20x='170'%20y='104'%20width='66'%20height='48'%20rx='9'/><circle%20cx='128'%20cy='128'%20r='27'/></g></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --ground:#090c11;
@@ -113,6 +110,30 @@ button.act:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .top button.act{padding:9px 16px;background:var(--panel-2);border-radius:0}
 .seg button.act{border:0}
 .seg button.act:hover{background:var(--raise)}
+.tabs{
+  position:relative;display:flex;
+  margin:calc(-1 * var(--py)) calc(-1 * var(--px)) 20px;
+  background:var(--panel-2);border-bottom:1px solid var(--rule);
+}
+.tabs::after{
+  content:"";position:absolute;left:0;bottom:-1px;width:25%;height:2px;
+  background:var(--signal);transform:translateX(calc(var(--i,0) * 100%));
+  transition:transform .22s cubic-bezier(.2,.7,.2,1);
+}
+.tabs button.act{
+  flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:15px 10px;font-size:12px;letter-spacing:.16em;
+  background:none;border:0;border-radius:0;
+}
+.tabs button.act + button.act{box-shadow:inset 1px 0 0 var(--hair)}
+.tabs button.act:hover{background:var(--raise)}
+.tabs button.act:focus-visible{outline-offset:-2px}
+.tabs button.act.attiva{color:var(--ivory);background:color-mix(in srgb,var(--signal) 7%,var(--panel-2))}
+.tabs .pin{width:14px;height:14px;stroke-linecap:round;stroke-linejoin:round}
+.tabs .attiva .pin{color:var(--signal)}
+.pannello{animation:entra .18s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.pannello{animation:none}.tabs::after{transition:none}}
 .top button.act.danger:hover{
   color:var(--rose);border-color:var(--rose);
   background:color-mix(in srgb,var(--rose) 12%,var(--panel-2));
@@ -126,6 +147,17 @@ button.act:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .banner b{color:var(--ivory);font-weight:600}
 .banner.bad{border-left-color:var(--rose)}
 .banner[hidden]{display:none}
+.seg .pin{display:block;width:13px;height:13px;stroke-linecap:round;stroke-linejoin:round}
+#refresh.gira{color:var(--signal)}
+#refresh.gira .pin{animation:gira .9s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.lmenu{
+  inset:auto;margin:0;padding:0;width:120px;overflow:visible;
+  background:var(--panel-2);border:1px solid var(--rule);
+}
+.lmenu button.act{display:block;width:100%;border:0;text-align:left}
+.lmenu button.act:hover{background:var(--raise)}
+.lmenu button.act.attiva{color:var(--signal)}
 
 .body{padding-top:20px}
 @media (prefers-reduced-motion:reduce){
@@ -142,7 +174,6 @@ button.act:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
   transition:border-color .15s;
 }
 .card.rankcard{--edge:var(--tc)}
-.card.folded{--edge:var(--rule)}
 .card h2,.dlghead h2{
   font-size:14px;font-weight:700;letter-spacing:.2em;
   color:var(--ivory);margin-bottom:16px;
@@ -172,16 +203,11 @@ button.act:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #rosterCard.uscita .teams{opacity:.7;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){.sparisce i{display:none}}
 
-.card h2.fold{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  cursor:pointer;user-select:none;
-}
-
 .card h2.rankhead{
   display:flex;align-items:baseline;justify-content:space-between;gap:16px;
 }
 
-.foldbtn,.xbtn{
+.xbtn{
   flex:none;width:28px;height:24px;
   display:flex;align-items:center;justify-content:center;
   background:var(--panel-2);color:var(--dim);
@@ -189,20 +215,11 @@ button.act:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
   font-family:var(--mono);font-size:15px;line-height:1;
   transition:color .15s,border-color .15s;
 }
-.foldbtn::after{content:"−"}
 .xbtn::after{content:"×"}
-.foldbtn:hover,.xbtn:hover,h2.fold:hover .foldbtn{color:var(--ivory);border-color:var(--muted)}
-.foldbtn:focus-visible,.xbtn:focus-visible{
+.xbtn:hover{color:var(--ivory);border-color:var(--muted)}
+.xbtn:focus-visible{
   outline:2px solid var(--signal);outline-offset:2px;
 }
-.card.folded > h2.fold{margin-bottom:calc(-1 * var(--py));padding-bottom:var(--py)}
-.card.folded .foldbtn::after{content:"+"}
-.card.folded > :not(h2){display:none}
-.card.folded:hover{--edge:var(--signal)}
-.card.folded:hover > h2.fold{
-  background:linear-gradient(90deg,color-mix(in srgb,var(--signal) 16%,var(--raise)),var(--raise) 60%);
-}
-.card.folded:hover .foldbtn{color:var(--signal);border-color:var(--signal)}
 
 .teams{display:flex;flex-direction:column;gap:0}
 .team{background:transparent;padding:0 0 6px}
@@ -484,6 +501,7 @@ table.roster > tbody > tr:not(.metrow):hover > td{background:var(--raise)}
              var(--arte) calc(100% + 2px) center/cover no-repeat;
   text-shadow:0 1px 3px rgba(0,0,0,.85);
 }
+.tile.volto{padding-left:92px;background:var(--arte) 20px center/56px no-repeat var(--panel-2)}
 
 table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
 thead th{text-align:right;padding:0 0 10px;border-bottom:1px solid var(--rule)}
@@ -569,9 +587,15 @@ td.rr.down{color:var(--rose)}
 .keymsg.ok{color:var(--win)}
 .keymsg.bad{color:var(--rose)}
 
-.logwrap{max-height:280px;overflow-y:auto;font-family:var(--mono);font-size:11.5px}
-.logline{display:flex;gap:12px;padding:4px 0;line-height:1.5;align-items:baseline}
-.logline + .logline{border-top:1px solid var(--hair)}
+.logwrap{
+  height:420px;overflow-y:auto;padding:12px 14px;
+  background:var(--ground);border:1px solid var(--rule);
+  font-family:var(--mono);font-size:11.5px;
+}
+.logwrap,#actsBox .scroll{scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+#actsBox .scroll{max-height:460px;overflow-y:auto}
+#actsBox thead th{position:sticky;top:0;z-index:1;background:var(--panel)}
+.logline{display:flex;gap:12px;padding:2px 0;line-height:1.5;align-items:baseline}
 .logline .lt{color:var(--dim);flex:none;font-variant-numeric:tabular-nums}
 .logline .lv{
   flex:none;width:64px;font-size:9.5px;font-weight:600;letter-spacing:.16em;
@@ -640,7 +664,7 @@ table.maps:not(.acts){table-layout:fixed}
 body.offline .top{border-color:var(--signal)}
 body.offline #statePill{color:var(--signal);background:color-mix(in srgb,var(--signal) 12%,var(--panel-2))}
 body.offline #statePill .dot{background:var(--signal)}
-body.offline #stamp::after{content:" — scollegato, dati non aggiornati";color:var(--signal)}
+body.offline #stamp::after{content:" · " attr(data-off);color:var(--signal)}
 .foot{
   margin-top:26px;font-size:10px;font-weight:600;letter-spacing:.16em;
   color:var(--dim);line-height:2;
@@ -650,6 +674,7 @@ body.offline #stamp::after{content:" — scollegato, dati non aggiornati";color:
 .foot a:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 
 @media (max-width:760px){
+  .tabs button.act{padding:14px 6px;font-size:11px;letter-spacing:.1em;gap:7px;white-space:nowrap}
   .tiername{font-size:34px}
   .tiername.ico::before{width:56px;height:56px}
   .rankcard:has(.tiername.ico){--rientro:72px}
@@ -675,7 +700,7 @@ body.offline #stamp::after{content:" — scollegato, dati non aggiornati";color:
     </div>
     <div class="loadbar" id="loadbar" hidden><i></i></div>
     <div class="chips">
-      <div class="pill" id="statePill"><i class="dot"></i><span id="stateText">in attesa</span></div>
+      <div class="pill" id="statePill"><i class="dot"></i><span id="stateText"></span></div>
       <div class="pill" id="modePill" hidden><span id="modeText"></span></div>
       <div class="pill" id="mapPill" hidden><span id="mapText"></span></div>
       <div class="pill" id="serverPill" hidden><svg class="pin" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/><path d="M1.5 6h9M6 1.5c-2.2 2.5-2.2 6.5 0 9M6 1.5c2.2 2.5 2.2 6.5 0 9"/></svg><span id="serverText"></span></div>
@@ -683,12 +708,16 @@ body.offline #stamp::after{content:" — scollegato, dati non aggiornati";color:
     </div>
     <div class="spacer"></div>
     <div class="actions">
-      <div class="seg">
-        <button class="act" id="keyBtn" data-i18n="keyBtn">chiave</button>
-        <button class="act" id="refresh" data-i18n="refresh">aggiorna</button>
-        <button class="act" id="langBtn">ENGLISH</button>
+      <div class="lmenu" id="langPop" popover>
+        <button class="act" data-lang="it">italiano</button>
+        <button class="act" data-lang="en">english</button>
       </div>
-      <button class="act danger" id="closeBtn" data-i18n="close">chiudi</button>
+      <div class="seg">
+        <button class="act" id="keyBtn" data-i18n-title="keyTitle"><svg class="pin" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.29 8.71A1 1 0 0 0 1 9.41V10.5a.5.5 0 0 0 .5.5H3a.5.5 0 0 0 .5-.5V10a.5.5 0 0 1 .5-.5h.5A.5.5 0 0 0 5 9v-.5a.5.5 0 0 1 .5-.5h.09a1 1 0 0 0 .7-.29l.41-.41a3.25 3.25 0 1 0-2-2z"/><circle cx="8.25" cy="3.75" r=".6" fill="currentColor"/></svg></button>
+        <button class="act" id="refresh" data-i18n-title="refresh"><svg class="pin" viewBox="0 0 12 12" aria-hidden="true"><path d="M10.5 6a4.5 4.5 0 1 1-4.5-4.5c1.26 0 2.47.5 3.37 1.37L10.5 4"/><path d="M10.5 1.5V4H8"/></svg></button>
+        <button class="act" id="langBtn" popovertarget="langPop" data-i18n-title="langHint"><svg class="pin" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/><path d="M1.5 6h9M6 1.5c-2.2 2.5-2.2 6.5 0 9M6 1.5c2.2 2.5 2.2 6.5 0 9"/></svg></button>
+        <button class="act danger" id="closeBtn" data-i18n-title="close"><svg class="pin" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v5"/><path d="M9.2 3.3a4.5 4.5 0 1 1-6.4 0"/></svg></button>
+      </div>
     </div>
   </header>
 
@@ -725,27 +754,16 @@ body.offline #stamp::after{content:" — scollegato, dati non aggiornati";color:
       </section>
 
       <section class="card">
-        <h2 class="fold"><span data-i18n="history">Storico</span>
-          <button class="foldbtn" type="button" data-fold="hist"></button></h2>
-        <div id="histBox"></div>
-      </section>
-
-      <section class="card">
-        <h2 class="fold"><span data-i18n="maps">Mappe</span>
-          <button class="foldbtn" type="button" data-fold="maps"></button></h2>
-        <div id="mapsBox"></div>
-      </section>
-
-      <section class="card" id="actsCard" hidden>
-        <h2 class="fold"><span data-i18n="actsTitle">Tutti gli act</span>
-          <button class="foldbtn" type="button" data-fold="acts"></button></h2>
-        <div id="actsBox"></div>
-      </section>
-
-      <section class="card">
-        <h2 class="fold"><span data-i18n="log">Registro</span>
-          <button class="foldbtn" type="button" data-fold="log"></button></h2>
-        <div id="logBox"></div>
+        <div class="tabs" id="schede">
+          <button class="act" type="button" data-tab="hist"><svg class="pin" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6a4.5 4.5 0 1 0 4.5-4.5 4.88 4.88 0 0 0-3.37 1.37L1.5 4"/><path d="M1.5 1.5V4H4"/><path d="M6 3.5V6l2 1"/></svg><span data-i18n="history">Storico</span></button>
+          <button class="act" type="button" data-tab="maps"><svg class="pin" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 3 4.5 1.5 7.5 3l3-1.5V9l-3 1.5L4.5 9l-3 1.5z"/><path d="M4.5 1.5V9"/><path d="M7.5 3v7.5"/></svg><span data-i18n="maps">Mappe</span></button>
+          <button class="act" type="button" data-tab="acts"><svg class="pin" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 11 3.7 6 6.2 1 3.7z"/><path d="M1 6.1l5 2.5 5-2.5"/><path d="M1 8.5 6 11l5-2.5"/></svg><span data-i18n="actsTitle">Tutti gli act</span></button>
+          <button class="act" type="button" data-tab="log"><svg class="pin" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 2.5 3.5 3.5L2 9.5"/><path d="M6 9.5h4.5"/></svg><span data-i18n="log">Terminale</span></button>
+        </div>
+        <div class="pannello" id="histBox"></div>
+        <div class="pannello" id="mapsBox" hidden></div>
+        <div class="pannello" id="actsBox" hidden></div>
+        <div class="pannello" id="logBox" hidden></div>
       </section>
 
     </div>
@@ -763,7 +781,7 @@ body.offline #stamp::after{content:" — scollegato, dati non aggiornati";color:
   <div class="updbar" id="updBar" hidden><i></i></div>
   <div class="updrow">
     <button class="act" id="updGo"></button>
-    <button class="act" id="updLater" data-i18n="updLater">piu' tardi</button>
+    <button class="act" id="updLater" data-i18n="updLater">più tardi</button>
     <a class="act" id="updPage" target="_blank" rel="noopener"
        style="text-decoration:none;line-height:2.4" hidden></a>
   </div>
@@ -771,7 +789,7 @@ body.offline #stamp::after{content:" — scollegato, dati non aggiornati";color:
 
 <dialog id="keyCard">
   <div class="dlghead">
-    <h2 data-i18n="keyTitle">Api key</h2>
+    <h2 data-i18n="keyTitle">API key</h2>
     <button class="xbtn" type="button" id="keyClose"></button>
   </div>
   <p class="keynote" id="keyNote"></p>
@@ -795,19 +813,19 @@ const $ = (id) => document.getElementById(id);
 
 const I18N = {
   it: {
-    refresh:"aggiorna", close:"chiudi", other:"ENGLISH",
+    refresh:"Aggiorna", close:"Chiudi", langHint:"Lingua",
     error:"errore", noGame:"gioco non attivo", menus:"nei menu",
     teams:"Squadre", players:"Giocatori", agentSelect:"Agent select",
     goneIn:"partita finita · sparisce tra {n}s",
     yourTeam:"la tua squadra", enemies:"avversari", ffa:"tutti contro tutti",
     party:"party", partyQueue:"in coda per {q}", partyIdle:"nel menu",
-    enemiesLater:"In agent select il client non espone la squadra avversaria: compare quando la partita comincia.",
+    enemiesLater:"Avversari visibili a inizio partita.",
     rank:"Rank", peak:"peak", lastAct:"atto scorso", notPlayed:"non giocato", unrated:"non classificato", rr:"ranked rating", history:"Storico",
-    maps:"Mappe", log:"Registro",
+    maps:"Mappe", log:"Terminale",
     agent:"agente", name:"nome", lvl:"lvl", kd:"k/d", acs:"acs", hs:"hs", wr:"wr",
-    metTimes:"Gia' incontrato {n} volte in ranked",
-    metOnce:"Gia' incontrato una volta in ranked",
-    metOpen:"vedi le partite ranked in comune",
+    metTimes:"Incontrato {n} volte in ranked",
+    metOnce:"Incontrato 1 volta in ranked",
+    metOpen:"partite ranked in comune",
     metWith:"insieme", metAgainst:"contro", metNoResult:"—",
     metAsAlly:"{n} da alleato", metAsFoe:"{n} da avversario",
     metRecord:"Bilancio {v}V {s}S", metNoRecord:"Esito non registrato",
@@ -817,19 +835,16 @@ const I18N = {
     metWon:"vinta", metLost:"persa", metUnknown:"esito ignoto",
     agoToday:"oggi", agoYesterday:"ieri", agoDays:"{n} giorni fa",
     agoWeeks:"{n} settimane fa", agoMonths:"{n} mesi fa",
-    updTitle:"Aggiornamento", updLater:"piu' tardi",
-    updNew:"E' uscita la versione <b>{n}</b>. Tu hai la <b>{v}</b>.",
+    updTitle:"Aggiornamento", updLater:"più tardi",
+    updNew:"Versione <b>{n}</b> disponibile, installata <b>{v}</b>.",
     updDo:"aggiorna ora", updGetting:"scarico...", updSetting:"installo...",
     updRestart:"riavvio...", updOpen:"apri la pagina",
-    updManual:"Stai usando i sorgenti, quindi l'aggiornamento automatico non "
-      + "vale: scarica la versione nuova da GitHub.",
-    updFail:"Non sono riuscito ad aggiornare ({w}). Puoi scaricarla a mano.",
-    updBusy:"Sto aggiornando. Non chiudere la finestra.",
-    updWhy:{protetta:"la cartella e' protetta in scrittura",
-      meta:"lo scaricamento si e' interrotto", impronta:"il file non corrisponde",
-      piccolo:"il file scaricato non e' valido", indirizzo:"il link non e' di github",
-      grosso:"il file e' troppo grande",
-      sorgenti:"stai usando i sorgenti"},
+    updManual:"Update automatico non disponibile da sorgenti.",
+    updFail:"Update fallito: {w}.",
+    updBusy:"Update in corso, non chiudere il tracker.",
+    updWhy:{protetta:"cartella in sola lettura", meta:"download interrotto",
+      impronta:"SHA-256 diverso", piccolo:"file non valido", indirizzo:"URL non GitHub",
+      grosso:"file oltre 200 MB", sorgenti:"avvio da sorgenti", zip:"zip non valido"},
     compGames:"comp", compGamesHint:"competitive giocate in questo act",
     copyHint:"copia i dati del giocatore",
     map:"mappa", colK:"k", colD:"d", colA:"a", colRR:"rr",
@@ -840,44 +855,40 @@ const I18N = {
     noRecent:"Nessuna competitive recente.",
     anon:"incognito", actNow:"act in corso", comp:"competitive", of:"su",
     updated:"aggiornato", mockTitle:"Dati di esempio.",
-    mockBody:"Avvia <code>python bridge.py</code> con Valorant aperto per i tuoi.",
-    errTitle:"Il ponte non riesce a leggere il client.",
+    errTitle:"Errore client Riot.",
     openOn:"apri {n} su tracker.gg",
-    bye:"Ponte chiuso. Puoi chiudere questa scheda.",
-    keyTitle:"Api key",
-    keyBody:'Riot tiene in vista solo le tue ultime ~43 partite: tutto quello '
-      + 'che viene prima è già fuori portata. Con una chiave <b>HenrikDev</b> '
-      + "(gratuita) il tracker arriva a quasi tutto l'act, il tuo e quello "
-      + 'degli altri in partita. <b>Quasi</b>: quell\'archivio non è di Riot e '
-      + 'qualche partita non la registra, quindi i numeri diventano molto più '
-      + 'solidi, ma non esatti al centesimo. '
+    bye:"Tracker chiuso.",
+    keyTitle:"API key",
+    keyBody:'Riot espone solo le ultime ~50 partite. La chiave gratuita '
+      + '<b>HenrikDev</b> estende le statistiche a quasi tutto l\'act. '
       + '<a href="https://api.henrikdev.xyz/dashboard/" target="_blank" '
-      + 'rel="noopener">Prendila qui</a>',
+      + 'rel="noopener">Genera una chiave</a>',
     atk:"attacco", def:"difesa",
     actsTitle:"Tutti gli act", actCol:"act",
-    hide:"nascondi", show:"mostra",
-    onSample:"calcolato sulle {n} partite che l'archivio conserva",
-    keyBtn:"chiave", keyShow:"mostra", keyHide:"nascondi",
+    onSample:"calcolato su {n} partite",
+    keyShow:"mostra", keyHide:"nascondi",
     keySave:"salva", keyWait:"controllo…",
-    keyOk:"Chiave salvata. Ricalcolo le medie.",
-    keyNew:"Chiave salvata. L'archivio non conosce ancora questo account: "
-      + "si popola dopo la prossima partita, fino ad allora restano i dati Riot.",
-    keyBad:"Chiave non accettata: {w}",
+    keyOk:"Chiave salvata.",
+    keyNew:"Chiave salvata. Account non ancora su HenrikDev.",
+    keyBad:"Chiave rifiutata: {w}",
+    henrikTitle:"Server HenrikDev down.",
+    henrikBody:"Statistiche lobby da Riot, più lente e senza HS.",
+    offline:"scollegato",
   },
   en: {
-    refresh:"refresh", close:"quit", other:"ITALIANO",
+    refresh:"Refresh", close:"Quit", langHint:"Language",
     error:"error", noGame:"game not running", menus:"in menus",
     teams:"Teams", players:"Players", agentSelect:"Agent select",
     goneIn:"match over · disappears in {n}s",
     yourTeam:"your team", enemies:"enemies", ffa:"free for all",
     party:"party", partyQueue:"queued for {q}", partyIdle:"in the menus",
-    enemiesLater:"In agent select the client does not expose the enemy team: it shows up once the match starts.",
+    enemiesLater:"Enemies visible when the match starts.",
     rank:"Rank", peak:"peak", lastAct:"last act", notPlayed:"not played", unrated:"unrated", rr:"ranked rating", history:"History",
-    maps:"Maps", log:"Log",
+    maps:"Maps", log:"Terminal",
     agent:"agent", name:"name", lvl:"lvl", kd:"k/d", acs:"acs", hs:"hs", wr:"wr",
-    metTimes:"Met {n} times before in ranked",
-    metOnce:"Met once before in ranked",
-    metOpen:"see the ranked games you shared",
+    metTimes:"Met {n} times in ranked",
+    metOnce:"Met once in ranked",
+    metOpen:"ranked games together",
     metWith:"with", metAgainst:"against", metNoResult:"—",
     metAsAlly:"{n} as teammate", metAsFoe:"{n} as opponent",
     metRecord:"Record {v}W {s}L", metNoRecord:"Result not recorded",
@@ -888,18 +899,15 @@ const I18N = {
     agoToday:"today", agoYesterday:"yesterday", agoDays:"{n} days ago",
     agoWeeks:"{n} weeks ago", agoMonths:"{n} months ago",
     updTitle:"Update", updLater:"later",
-    updNew:"Version <b>{n}</b> is out. You have <b>{v}</b>.",
+    updNew:"Version <b>{n}</b> available, installed <b>{v}</b>.",
     updDo:"update now", updGetting:"downloading...", updSetting:"installing...",
     updRestart:"restarting...", updOpen:"open the page",
-    updManual:"You are running from source, so the built-in update does not "
-      + "apply: download the new version from GitHub.",
-    updFail:"The update did not go through ({w}). You can download it by hand.",
-    updBusy:"Updating. Do not close this window.",
-    updWhy:{protetta:"the folder is write protected",
-      meta:"the download stopped halfway", impronta:"the file does not match",
-      piccolo:"the downloaded file is not valid", indirizzo:"the link is not from github",
-      grosso:"the file is too large",
-      sorgenti:"you are running from source"},
+    updManual:"Auto-update not available from source.",
+    updFail:"Update failed: {w}.",
+    updBusy:"Updating, don't close the tracker.",
+    updWhy:{protetta:"folder is read-only", meta:"download interrupted",
+      impronta:"SHA-256 mismatch", piccolo:"invalid file", indirizzo:"URL is not GitHub",
+      grosso:"file over 200 MB", sorgenti:"running from source", zip:"invalid zip"},
     compGames:"comp", compGamesHint:"competitive games played this act",
     copyHint:"copy this player's numbers",
     map:"map", colK:"k", colD:"d", colA:"a", colRR:"rr",
@@ -908,30 +916,27 @@ const I18N = {
     wrCell:"win rate", vs:"w \u2014 l", kpr:"kills / round", topAgent:"top agent", bestMap:"best map",
     noComp:"No competitive matches this act.",
     noRecent:"No recent competitive matches.",
-    anon:"anonymous", actNow:"current act", comp:"competitive", of:"of",
+    anon:"incognito", actNow:"current act", comp:"competitive", of:"of",
     updated:"updated", mockTitle:"Sample data.",
-    mockBody:"Run <code>python bridge.py</code> with Valorant open for your own.",
-    errTitle:"The bridge cannot read the client.",
+    errTitle:"Riot client error.",
     openOn:"open {n} on tracker.gg",
-    bye:"Bridge closed. You can close this tab.",
-    keyTitle:"Api key",
-    keyBody:'Riot only keeps your last ~43 matches in view: everything before '
-      + 'that is already out of reach. With a free <b>HenrikDev</b> key the '
-      + 'tracker reaches almost the whole act, yours and everyone else\'s in '
-      + 'the lobby. <b>Almost</b>: that archive is not Riot\'s and some matches '
-      + 'never make it in, so the numbers get far more solid, but not exact. '
+    bye:"Tracker closed.",
+    keyTitle:"API key",
+    keyBody:'Riot only exposes the last ~50 matches. A free <b>HenrikDev</b> key '
+      + 'extends stats to almost the whole act. '
       + '<a href="https://api.henrikdev.xyz/dashboard/" target="_blank" '
-      + 'rel="noopener">Get one here</a>',
+      + 'rel="noopener">Get a key</a>',
     atk:"attack", def:"defense",
     actsTitle:"All acts", actCol:"act",
-    hide:"hide", show:"show",
-    onSample:"computed on the {n} matches the archive kept",
-    keyBtn:"key", keyShow:"show", keyHide:"hide",
+    onSample:"based on {n} matches",
+    keyShow:"show", keyHide:"hide",
     keySave:"save", keyWait:"checking…",
-    keyOk:"Key saved. Recomputing averages.",
-    keyNew:"Key saved. The archive does not know this account yet: it fills in "
-      + "after your next match, until then Riot data is used.",
-    keyBad:"Key not accepted: {w}",
+    keyOk:"Key saved.",
+    keyNew:"Key saved. Account not on HenrikDev yet.",
+    keyBad:"Key rejected: {w}",
+    henrikTitle:"HenrikDev servers down.",
+    henrikBody:"Lobby stats from Riot, slower and without HS.",
+    offline:"disconnected",
   },
 };
 let lang = localStorage.getItem("valoLang") === "en" ? "en" : "it";
@@ -939,6 +944,7 @@ const t = (k) => (I18N[lang][k] ?? k);
 
 const tb = (it, en) => (lang === "en" ? (en || it) : it) || "";
 let lastState = null;
+let logHtml = "";
 
 let keyOpen = false, keyAsked = false;
 
@@ -948,7 +954,10 @@ function applyStatic() {
     el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-i18n-html]"))
     el.innerHTML = t(el.dataset.i18nHtml);
-  $("langBtn").textContent = t("other");
+  for (const el of document.querySelectorAll("[data-i18n-title]"))
+    el.title = t(el.dataset.i18nTitle);
+  $("stamp").dataset.off = t("offline");
+  for (const b of $("langPop").children) b.classList.toggle("attiva", b.dataset.lang === lang);
   $("keyEye").textContent = t($("keyInput").type === "text" ? "keyHide" : "keyShow");
 }
 
@@ -956,7 +965,6 @@ function setLang(next) {
   lang = next;
   localStorage.setItem("valoLang", lang);
   applyStatic();
-  applyFolds();
   if (lastState) render(lastState);
 }
 
@@ -1008,10 +1016,14 @@ function render(s) {
     b.hidden = false;
     b.className = "banner bad";
     b.innerHTML = `<b>${t("errTitle")}</b> ${esc(tb(s.error, s.errorEn))}`;
+  } else if (s.henrik && s.henrikUp === false) {
+    b.hidden = false;
+    b.className = "banner bad";
+    b.innerHTML = `<b>${t("henrikTitle")}</b> ${t("henrikBody")}`;
   } else if (s.mock) {
     b.hidden = false;
     b.className = "banner";
-    b.innerHTML = `<b>${t("mockTitle")}</b> ${t("mockBody")}`;
+    b.innerHTML = `<b>${t("mockTitle")}</b>`;
   } else {
     b.hidden = true;
   }
@@ -1060,13 +1072,14 @@ function render(s) {
   $("aggTitle").hidden = !$("aggTitle").textContent;
   arte = s.mapArt || {};
   const tonoWr = agg.winRate >= 55 ? "good" : agg.winRate < 45 ? "bad" : "";
-  const riquadro = (k, v, sub, tono, url) =>
-    `<div class="tile${url ? " arte" : ""}"${url ? ` style="--arte:url('${esc(url)}')"` : ""}>`
+  const riquadro = (k, v, sub, tono, url, tipo = "arte") =>
+    `<div class="tile${url ? ` ${tipo}` : ""}"${url ? ` style="--arte:url('${esc(url)}')"` : ""}>`
     + `<div class="label k">${k}</div><div class="tv">${esc(v)}</div>`
     + `<div class="ts ${tono}">${esc(sub)}</div></div>`;
   const evidenze = [
     agg.bestAgent ? riquadro(t("topAgent"), agg.bestAgent, `${dec(agg.bestAgentKda)} kda`,
-                             agg.bestAgentKda >= 1 ? "good" : "bad") : "",
+                             agg.bestAgentKda >= 1 ? "good" : "bad",
+                             (s.agentArt || {})[agg.bestAgent], "volto") : "",
     agg.bestMap ? riquadro(t("bestMap"), agg.bestMap, `${agg.bestMapWr}% wr`,
                            agg.bestMapWr >= 55 ? "good" : agg.bestMapWr < 45 ? "bad" : "",
                            arte[agg.bestMap]) : "",
@@ -1094,8 +1107,9 @@ function render(s) {
         <tfoot>${mediaRow(s.matches)}</tfoot></table></div>`;
 
   const acts = s.acts || [];
-  $("actsCard").hidden = !acts.length;
-  if (acts.length) $("actsBox").innerHTML = `<div class="scroll"><table class="maps acts">
+  $("actsBox").innerHTML = !acts.length
+    ? `<div class="empty">${t("noRecent")}</div>`
+    : `<div class="scroll"><table class="maps acts">
         <thead><tr><th class="l mp">${t("actCol")}</th><th class="l pk">${t("peak")}</th>
         <th class="wr">${t("wr")}</th>
         <th>${t("colW")}</th><th>${t("colL")}</th><th>${t("kd")}</th>
@@ -1113,8 +1127,7 @@ function render(s) {
 
   const loc = lang === "en" ? "en-GB" : "it-IT";
   const lines = s.log || [];
-  const box = $("logBox");
-  box.innerHTML = !lines.length
+  const righe = !lines.length
     ? '<div class="empty">—</div>'
     : `<div class="logwrap" id="logWrap">${lines.map((e) => `
         <div class="logline ${esc((e.level || "").toLowerCase())}">
@@ -1122,8 +1135,15 @@ function render(s) {
           <span class="lv">${esc(e.level || "")}</span>
           <span class="lm">${esc(tb(e.text, e.en))}</span>
         </div>`).join("")}</div>`;
-  const wrap = $("logWrap");
-  if (wrap) wrap.scrollTop = wrap.scrollHeight;
+  if (righe !== logHtml) {
+    logHtml = righe;
+    const prima = $("logWrap");
+    const inFondo = !prima || prima.scrollHeight - prima.scrollTop - prima.clientHeight < 30;
+    const sopra = prima ? prima.scrollTop : 0;
+    $("logBox").innerHTML = righe;
+    const wrap = $("logWrap");
+    if (wrap) wrap.scrollTop = inFondo ? wrap.scrollHeight : sopra;
+  }
 
   $("stamp").textContent = s.updatedAt
     ? t("updated") + " " + new Date(s.updatedAt * 1000).toLocaleTimeString(loc) : "—";
@@ -1546,11 +1566,15 @@ function mostraCarico(acceso) {
   clearTimeout(caricoSpegni);
   if (acceso) {
     if (barra.hidden) { caricoDa = Date.now(); barra.hidden = false; }
+    $("refresh").classList.add("gira");
     return;
   }
   const resta = 450 - (Date.now() - caricoDa);
   caricoSpegni = setTimeout(() => { barra.hidden = true; }, Math.max(0, resta));
 }
+$("refresh").addEventListener("animationiteration", () => {
+  if ($("loadbar").hidden) $("refresh").classList.remove("gira");
+});
 
 $("refresh").addEventListener("click", async () => {
   mostraCarico(true);
@@ -1566,22 +1590,10 @@ $("refresh").addEventListener("click", async () => {
   segnaCollegamento();
 });
 
-$("langBtn").addEventListener("click", () => setLang(lang === "it" ? "en" : "it"));
-
-const FOLDED = new Set((() => {
-  const salvato = localStorage.getItem("valoFolded");
-  if (salvato === null) return ["acts"];
-  try { return JSON.parse(salvato) || []; } catch (e) { return []; }
-})());
-
-function applyFolds() {
-  document.querySelectorAll(".foldbtn").forEach((b) => {
-    const chiusa = FOLDED.has(b.dataset.fold);
-    b.closest(".card").classList.toggle("folded", chiusa);
-    b.setAttribute("aria-expanded", String(!chiusa));
-    b.title = t(chiusa ? "show" : "hide");
-  });
-}
+for (const b of $("langPop").children) b.addEventListener("click", () => {
+  setLang(b.dataset.lang);
+  $("langPop").hidePopover();
+});
 
 let updScartata = "";
 
@@ -1674,15 +1686,24 @@ function mostraVersione(v) {
 
 mostraVersione("");
 
-document.querySelectorAll(".foldbtn").forEach((b) => {
-  b.closest("h2").addEventListener("click", () => {
-    const k = b.dataset.fold;
-    if (FOLDED.has(k)) FOLDED.delete(k); else FOLDED.add(k);
-    localStorage.setItem("valoFolded", JSON.stringify([...FOLDED]));
-    applyFolds();
+let scheda = localStorage.getItem("valoTab") || "hist";
+function mostraScheda() {
+  [...$("schede").children].forEach((b, i) => {
+    const attiva = b.dataset.tab === scheda;
+    if (attiva) $("schede").style.setProperty("--i", i);
+    b.classList.toggle("attiva", attiva);
+    b.setAttribute("aria-pressed", String(attiva));
+    $(`${b.dataset.tab}Box`).hidden = !attiva;
   });
+  const terminale = $("logWrap");
+  if (terminale) terminale.scrollTop = terminale.scrollHeight;
+}
+for (const b of $("schede").children) b.addEventListener("click", () => {
+  scheda = b.dataset.tab;
+  localStorage.setItem("valoTab", scheda);
+  mostraScheda();
 });
-applyFolds();
+mostraScheda();
 
 async function saveKey() {
   const key = $("keyInput").value.trim();
@@ -1720,6 +1741,12 @@ $("keyCard").addEventListener("click", (e) => {
   if (e.target === $("keyCard")) { keyOpen = false; $("keyCard").close(); }
 });
 
+$("langPop").addEventListener("beforetoggle", (e) => {
+  if (e.newState !== "open") return;
+  const r = $("langBtn").getBoundingClientRect();
+  $("langPop").style.top = `${r.bottom + 8}px`;
+  $("langPop").style.left = `${Math.max(16, Math.min(r.left, innerWidth - 136))}px`;
+});
 $("keyBtn").addEventListener("click", () => {
   keyOpen = !keyOpen;
   keyAsked = true;
@@ -1793,11 +1820,11 @@ function demo() {
 
   render({
     bridge: "connected", mock: true,
-    account: { name: "Esempio", tag: "EUW", region: "eu" },
+    account: { name: "Sample", tag: "EUW", region: "eu" },
     roster: {
       loop: "INGAME", map: "Ascent", queue: "Competitive",
       allies: [
-        who("Esempio#EUW", "Jett", true, 19, true),
+        who("Sample#EUW", "Jett", true, 19, true),
         who("Vetta#IT1", "Omen", true, 20),
         who("Corvo#900", "Killjoy", true, 19),
         who("Nadir#EUW", "Sova", true, 18),

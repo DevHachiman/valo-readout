@@ -41,7 +41,7 @@ set "CODE=%ERRORLEVEL%"
 if not "%CODE%"=="0" (
   echo.
   echo   ---------------------------------------------------------------
-  echo   Il ponte si e' chiuso. Il motivo e' scritto qui sopra.
+  echo   Tracker chiuso con errore, vedi sopra.
   echo   ---------------------------------------------------------------
   echo.
   pause
