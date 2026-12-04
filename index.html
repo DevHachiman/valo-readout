@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="valo-ui" content="75">
+<meta name="valo-ui" content="76">
 <title>VALO-READOUT</title>
 <link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20256%20256'><rect%20width='256'%20height='256'%20rx='46'%20fill='%23111a1f'/><g%20fill='%23f5a63c'><rect%20x='104'%20y='20'%20width='48'%20height='66'%20rx='9'/><rect%20x='104'%20y='170'%20width='48'%20height='66'%20rx='9'/><rect%20x='20'%20y='104'%20width='66'%20height='48'%20rx='9'/><rect%20x='170'%20y='104'%20width='66'%20height='48'%20rx='9'/><circle%20cx='128'%20cy='128'%20r='27'/></g></svg>">
 <style>
@@ -222,7 +222,7 @@ button.act:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 }
 
 .teams{display:flex;flex-direction:column;gap:0}
-.team{background:transparent;padding:0 0 6px}
+.team{overflow-x:auto;background:transparent;padding:0 0 6px}
 .teams > .team{
   border:1px solid var(--rule);border-radius:3px;
   padding:14px 16px 12px;margin:0;
@@ -248,16 +248,15 @@ button.act:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 }
 
 .team .th em{font-style:normal;color:var(--dim);letter-spacing:.1em;font-weight:600}
-table.roster{table-layout:fixed;margin-top:2px}
+table.roster{min-width:1160px;table-layout:fixed;margin-top:2px}
 .roster th,.roster td{padding-right:9px}
 .roster th:last-child,.roster td:last-child{padding-right:0}
 .roster td{padding-top:9px;padding-bottom:9px}
 
-.roster tbody td{height:40px;line-height:1.2}
+.roster tbody td{height:54px;line-height:1.2}
 .roster .rk{max-width:100%;overflow:hidden}
 table.roster > tbody > tr:last-child > td{border-bottom:none}
-.roster .ag{width:100px}
-.roster .lv{width:44px}
+.roster .ag{width:54px}
 .roster .gm{width:52px}
 .roster .cp{width:30px}
 .copybtn{
@@ -296,53 +295,60 @@ table.roster > tbody > tr:last-child > td{border-bottom:none}
 .copybtn.male::after{transform:rotate(-45deg)}
 .roster td.gm{color:var(--dim);font-size:11px}
 .metbadge{
-  display:inline-block;margin-left:7px;padding:0 5px;
-  font-family:var(--mono);font-size:9.5px;line-height:15px;font-weight:500;
-  background:var(--raise);border:1px solid transparent;border-radius:2px;
-  color:var(--muted);vertical-align:1px;cursor:pointer;
-  transition:color .15s,border-color .15s;
+  display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:2px 6px;
+  border:1px solid var(--rule);border-radius:4px;background:var(--panel);
+  font:600 11px/1 var(--mono);color:var(--muted);cursor:pointer;
 }
-.metbadge:hover,.metbadge.aperta{color:var(--ivory);border-color:var(--muted)}
+.metbadge svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6}
+.metbadge::after{content:"";width:5px;height:5px;border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
+.metbadge[aria-expanded="true"]::after{transform:translateY(1px) rotate(225deg)}
+.metbadge:hover,.metbadge[aria-expanded="true"]{color:var(--ivory);border-color:var(--muted);background:var(--raise)}
 .metbadge:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .metrow[hidden]{display:none}
-.metrow > td{padding:0 0 10px 0;border-bottom:none}
-.metbox{
-  border-left:2px solid var(--rule);padding:13px 0 14px 18px;margin-left:112px;
-  font-family:var(--mono);font-size:11.5px;color:var(--muted);
+.roster > tbody > .metrow > td{height:auto;padding:6px 0 10px;text-align:left;white-space:normal}
+.team{container-type:inline-size}
+.metviewport{position:sticky;left:0;width:min(100%,100cqw)}
+.metbox{max-width:880px;margin-inline:auto;border:1px solid var(--rule);border-radius:3px;
+  background:var(--panel);color:var(--ivory);font:600 12px/1.35 var(--disp);
+  text-transform:uppercase;letter-spacing:.06em;font-variant-numeric:tabular-nums;
+  --met-cols:minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,.8fr)}
+.methead{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;
+  flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--rule)}
+.methead strong{font-size:12px;letter-spacing:.16em}
+.metstat{display:flex;flex-wrap:wrap;gap:3px 12px;color:var(--muted);font:600 11px/1.4 var(--mono)}
+.metstat b{color:var(--ivory)}
+.metcols,.metgame{display:grid;grid-template-columns:var(--met-cols);align-items:center;column-gap:12px}
+.metcols{padding:7px 14px 5px;color:var(--muted);font-size:10px;letter-spacing:.15em}
+.metlist{list-style:none;padding-inline:14px}
+.metgame{padding:6px 0}
+.metgame + .metgame{border-top:1px solid var(--hair)}
+.metgame time{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.metgame small,.metagent,.metside{color:var(--muted);font-size:11px}
+.metgame small{font-weight:500;white-space:nowrap}
+.metcols > :nth-last-child(-n+2),.metside,.metresult{text-align:center}
+.metresult{font-weight:700}
+.metresult[data-result="w"]{color:var(--win)}.metresult[data-result="l"]{color:var(--rose)}
+.metvia{padding:5px 14px;text-align:center;color:var(--muted);border-top:1px solid var(--hair);font-size:10px}
+.metgroup + .metgroup .metcols{display:none}
+.metgroup + .metgroup .metgame:first-child{border-top:1px solid var(--hair)}
+@container (min-width:1024px){
+  .metbox.metwide{max-width:none}
+  .metwide .metgroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metgroup + .metgroup{border-left:1px solid var(--rule)}
+  .metgroup + .metgroup .metcols{display:grid}
+  .metgroup + .metgroup .metgame:first-child{border-top:0}
+  .metwide .metcols,.metwide .metgame{column-gap:8px}
+  .metwide .metgame time{display:grid;gap:0}
 }
-.metstat{
-  display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start;
-  padding-bottom:13px;margin-bottom:12px;border-bottom:1px solid var(--hair);
+@container (max-width:640px){
+  .metbox{--met-cols:1fr 1.3fr 1fr}
+  .metcols{display:none}
+  .metgame{grid-template-areas:"map date result" "agent date side";row-gap:2px}
+  .metgame strong{grid-area:map}.metagent{grid-area:agent}
+  .metgame time{grid-area:date;display:grid;gap:2px}
+  .metside{grid-area:side}.metresult{grid-area:result}
 }
-.mfig .mv{
-  font-family:var(--mono);font-size:20px;font-weight:600;line-height:1;
-  color:var(--ivory);font-variant-numeric:tabular-nums;
-}
-.mfig .mv.good{color:var(--win)}
-.mfig .mv.bad{color:var(--rose)}
-.mfig .mk{
-  margin-top:6px;font-size:9.5px;font-weight:600;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--dim);
-}
-.metlist{display:flex;gap:52px;flex-wrap:wrap;align-items:flex-start}
-.roster .metlist table{flex:0 0 auto;width:auto}
-.metbox .metvia{
-  color:var(--dim);margin-top:8px;font-size:10px;
-  font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-}
-.roster .metbox td.res{width:15px;padding-right:11px}
-.roster .metbox td.res i{width:3px;height:12px;vertical-align:-2px}
-.roster .metbox table{width:auto;border-collapse:collapse;table-layout:auto}
-.roster .metbox td{
-  height:auto;padding:3px 20px 3px 0;line-height:1.55;text-align:left;
-  white-space:nowrap;color:var(--muted);border-bottom:none;
-  font-family:var(--mono);text-transform:uppercase;font-size:10.5px;
-  font-weight:600;letter-spacing:.08em;
-}
-.roster .metbox td.mw{color:var(--win)}
-.roster .metbox td.ml{color:var(--rose)}
-.roster .metbox td.mq{color:var(--ivory)}
-.roster .metbox td.ms{color:var(--dim)}
 .roster .k,.roster .s{width:42px}
 .roster .h,.roster .w{width:48px}
 .roster .r{width:210px}
@@ -351,8 +357,27 @@ table.roster > tbody > tr:last-child > td{border-bottom:none}
 
 .roster th.r,.roster td.r,.roster th.la,.roster td.la,.roster th.pk,.roster td.pk{text-align:left}
 .roster th.r,.roster td.r{padding-left:18px}
-.roster td.ag,.roster td.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.roster td.ag{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em}
+.roster th.ag,.roster td.ag{padding-left:9px}
+.roster td.ag i{
+  display:grid;place-items:center;width:36px;height:36px;
+  background:var(--arte,none) center/cover no-repeat var(--raise);
+  border:1px solid var(--rule);border-radius:2px;
+  font-style:normal;font-size:13px;font-weight:700;color:var(--dim);
+}
+.pastgroup{color:var(--group-color);font:600 10px/1.3 var(--mono);letter-spacing:.06em;white-space:nowrap}
+.roster .chi{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px}
+.roster .chi > a,.roster .chi > .anon{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roster .ruolo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roster .ruolo{
+  margin-top:5px;font-size:10px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+}
+.roster .ruolo:empty{display:none}
+.roster .ruolo span{letter-spacing:.06em;color:var(--muted)}
+.roster .ruolo b{font-weight:inherit}
+.roster .ruolo b + span{margin-left:10px}
+.roster.menu .nm{padding-left:12px}
+table.roster.menu > tbody > tr > td{height:46px}
 .roster td.nm{
   color:var(--ivory);font-family:var(--disp);font-size:15px;font-weight:600;
   letter-spacing:.02em;text-transform:none;
@@ -363,16 +388,32 @@ table.roster > tbody > tr:last-child > td{border-bottom:none}
   letter-spacing:.18em;text-transform:uppercase;
 }
 .anon svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-.roster td.lv{color:var(--dim);font-size:11px}
 .roster td.k,.roster td.s,.roster td.h,.roster td.w,.roster td.gm{color:var(--muted)}
+.roster td.k,.roster td.s,.roster td.h,.roster td.w{color:var(--ivory)}
+.roster tbody td.good{color:var(--win)}
+.roster tbody td.bad{color:var(--rose)}
+.roster td.vuoto{
+  text-align:center;color:var(--dim);font-size:9.5px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;
+}
 table.roster > tbody > tr.pari > td{background:rgba(255,255,255,.022)}
-table.roster > tbody > tr:not(.metrow):hover > td{background:var(--raise)}
+table.roster > tbody > tr.me > td{background:color-mix(in srgb,var(--signal) 7%,transparent)}
+.roster [data-group="ally-a"]{--group-color:#be9af5}
+.roster [data-group="ally-b"]{--group-color:#87cf77}
+.roster [data-group="enemy-a"]{--group-color:#ff8599}
+.roster [data-group="enemy-b"]{--group-color:#f6cb68}
+.roster tr:is([data-party],[data-group]) > td:first-child{position:relative}
+.roster tr:is([data-party],[data-group]) > td:first-child::before{
+  content:"";position:absolute;left:1px;top:50%;transform:translateY(-50%);
+  width:2px;height:16px;border-radius:1px;background:var(--group-color,var(--cyan));pointer-events:none;
+}
+table.roster > tbody > tr:not(.metrow,.me):hover > td{background:var(--raise)}
 .roster td.r,.roster td.la,.roster td.pk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .roster td.r.stale .rk{opacity:.45}
-.roster tr.me td.ag{color:var(--signal)}
+.roster tr.me td.ag i{border-color:var(--signal)}
 .roster tr.me td.nm{color:var(--signal);font-weight:700}
-.roster tr.soft td.ag{color:var(--dim);font-style:italic}
-.roster td.pending{color:var(--dim)}
+.roster tr.soft td.ag i{opacity:.4}
+.roster tr.soft .ruolo{font-style:italic}
 
 .roster td.nm a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
 .roster td.nm a:hover{border-bottom-color:currentColor}
@@ -392,8 +433,15 @@ table.roster > tbody > tr:not(.metrow):hover > td{background:var(--raise)}
   background:var(--i) center/contain no-repeat;
 }
 
+.rk.no{font-size:10px;font-weight:600;letter-spacing:.12em}
+.rk.no::before{background:none}
 .rk .lbl{display:inline-block;min-width:92px}
 .rk .act{color:var(--dim);letter-spacing:.02em;font-weight:600;font-size:9.5px}
+@media (max-width:1320px){
+  table.roster{min-width:1010px}
+  .roster .la,.roster .pk{width:150px}
+  .roster td.la .act,.roster td.pk .act{display:none}
+}
 .teamnote{font-family:var(--mono);font-size:11px;color:var(--muted);
   line-height:1.6;padding:12px 0 4px}
 
@@ -624,6 +672,7 @@ table.hist{table-layout:fixed}
   padding:12px 0 2px;border-top:1px solid var(--rule);text-align:right;
   font-variant-numeric:tabular-nums;font-weight:700;color:var(--ivory);
 }
+.hist tfoot tr:not(:last-child) td{padding-bottom:12px}
 .hist tfoot td.l{text-align:left;padding-left:12px;color:var(--muted);font-size:11px;letter-spacing:.15em}
 .hist tfoot td.res{text-align:left}
 
@@ -825,8 +874,9 @@ const I18N = {
     agent:"agente", name:"nome", lvl:"lvl", kd:"k/d", acs:"acs", hs:"hs", wr:"wr",
     metTimes:"Incontrato {n} volte in ranked",
     metOnce:"Incontrato 1 volta in ranked",
-    metOpen:"partite ranked in comune",
-    metWith:"insieme", metAgainst:"contro", metNoResult:"—",
+    pastGroup:"Già nello stesso party in una partita precedente. Gruppo attuale stimato.", partyMate:"Compagno di party", metDate:"Data", metSide:"Squadra", metOutcome:"Esito",
+    metOpen:"Ranked in comune", metShown:"Ultime {n} di {total} partite",
+    metNoResult:"—",
     metAsAlly:"{n} da alleato", metAsFoe:"{n} da avversario",
     metRecord:"Bilancio {v}V {s}S", metNoRecord:"Esito non registrato",
     metLast:"Ultima volta {q} su {m}, da {c}, {e}",
@@ -848,10 +898,11 @@ const I18N = {
     compGames:"comp", compGamesHint:"competitive giocate in questo act",
     copyHint:"copia i dati del giocatore",
     map:"mappa", colK:"k", colD:"d", colA:"a", colRR:"rr",
-    histAvg:"media", colW:"v", colL:"s",
+    histAvg:"media", histToday:"oggi", colW:"v", colL:"s",
     kda:"kda", kdCell:"k / d", acsCell:"acs medio", hsCell:"headshot",
     wrCell:"win rate", vs:"v \u2014 s", kpr:"kill / round", topAgent:"agente top", bestMap:"mappa migliore",
     noComp:"Nessuna competitive in questo act.",
+    noRanked:"nessuna ranked in questo act",
     noRecent:"Nessuna competitive recente.",
     anon:"incognito", actNow:"act in corso", comp:"competitive", of:"su",
     updated:"aggiornato", mockTitle:"Dati di esempio.",
@@ -888,8 +939,9 @@ const I18N = {
     agent:"agent", name:"name", lvl:"lvl", kd:"k/d", acs:"acs", hs:"hs", wr:"wr",
     metTimes:"Met {n} times in ranked",
     metOnce:"Met once in ranked",
-    metOpen:"ranked games together",
-    metWith:"with", metAgainst:"against", metNoResult:"—",
+    pastGroup:"Previously queued together. Current party is estimated.", partyMate:"Party member", metDate:"Date", metSide:"Team", metOutcome:"Result",
+    metOpen:"Ranked encounters", metShown:"Latest {n} of {total} games",
+    metNoResult:"—",
     metAsAlly:"{n} as teammate", metAsFoe:"{n} as opponent",
     metRecord:"Record {v}W {s}L", metNoRecord:"Result not recorded",
     metLast:"Last time {q} on {m}, as {c}, {e}",
@@ -911,10 +963,11 @@ const I18N = {
     compGames:"comp", compGamesHint:"competitive games played this act",
     copyHint:"copy this player's numbers",
     map:"map", colK:"k", colD:"d", colA:"a", colRR:"rr",
-    histAvg:"average", colW:"w", colL:"l",
+    histAvg:"average", histToday:"today", colW:"w", colL:"l",
     kda:"kda", kdCell:"k / d", acsCell:"avg acs", hsCell:"headshot",
     wrCell:"win rate", vs:"w \u2014 l", kpr:"kills / round", topAgent:"top agent", bestMap:"best map",
     noComp:"No competitive matches this act.",
+    noRanked:"no ranked this act",
     noRecent:"No recent competitive matches.",
     anon:"incognito", actNow:"current act", comp:"competitive", of:"of",
     updated:"updated", mockTitle:"Sample data.",
@@ -945,6 +998,13 @@ const t = (k) => (I18N[lang][k] ?? k);
 const tb = (it, en) => (lang === "en" ? (en || it) : it) || "";
 let lastState = null;
 let logHtml = "";
+const messo = {};
+
+function metti(id, html) {
+  if (messo[id] === html) return;
+  messo[id] = html;
+  $(id).innerHTML = html;
+}
 
 let keyOpen = false, keyAsked = false;
 
@@ -1044,6 +1104,7 @@ function render(s) {
   }
 
   conIcone = !!s.tierIcons;
+  volti = s.agentArt || {};
   renderRoster(vista);
 
   $("tierName").textContent = rank.tierName || "—";
@@ -1084,7 +1145,7 @@ function render(s) {
                            agg.bestMapWr >= 55 ? "good" : agg.bestMapWr < 45 ? "bad" : "",
                            arte[agg.bestMap]) : "",
   ].join("");
-  $("agg").innerHTML = !agg.games
+  metti("agg", !agg.games
     ? `<div class="grid"><div class="cell"><div class="empty">${t("noComp")}</div></div></div>`
     : `<div class="grid">${[
         cell(t("kda"), dec(agg.kda), null, agg.kda >= 1.2 ? "good" : agg.kda < 0.9 ? "bad" : ""),
@@ -1094,8 +1155,8 @@ function render(s) {
         cell(t("wrCell"), agg.winRate, "%", tonoWr),
         cell(t("vs"), `${agg.wins}–${agg.losses}`),
         cell(t("kpr"), dec(agg.killsPerRound)),
-      ].join("")}</div>${evidenze ? `<div class="hl">${evidenze}</div>` : ""}`;
-  $("histBox").innerHTML = !(s.matches || []).length
+      ].join("")}</div>${evidenze ? `<div class="hl">${evidenze}</div>` : ""}`);
+  metti("histBox", !(s.matches || []).length
     ? `<div class="empty">${t("noRecent")}</div>`
     : `<div class="scroll"><table class="hist">
         <thead><tr><th class="res"></th><th class="map l">${t("map")}</th>
@@ -1104,26 +1165,26 @@ function render(s) {
         <th>${t("kd")}</th><th>${t("kda")}</th>
         <th>${t("acs")}</th><th>${t("hs")}</th><th>${t("colRR")}</th></tr></thead>
         <tbody>${s.matches.map(matchRow).join("")}</tbody>
-        <tfoot>${mediaRow(s.matches)}</tfoot></table></div>`;
+        <tfoot>${righeMedia(s.matches)}</tfoot></table></div>`);
 
   const acts = s.acts || [];
-  $("actsBox").innerHTML = !acts.length
+  metti("actsBox", !acts.length
     ? `<div class="empty">${t("noRecent")}</div>`
     : `<div class="scroll"><table class="maps acts">
         <thead><tr><th class="l mp">${t("actCol")}</th><th class="l pk">${t("peak")}</th>
         <th class="wr">${t("wr")}</th>
         <th>${t("colW")}</th><th>${t("colL")}</th><th>${t("kd")}</th>
         <th>${t("acs")}</th><th>${t("hs")}</th></tr></thead>
-        <tbody>${acts.map(actRow).join("")}</tbody></table></div>`;
+        <tbody>${acts.map(actRow).join("")}</tbody></table></div>`);
 
   const maps = agg.maps || [];
-  $("mapsBox").innerHTML = !maps.length
+  metti("mapsBox", !maps.length
     ? `<div class="empty">${t("noComp")}</div>`
     : `<div class="scroll"><table class="maps">
         <thead><tr><th class="l mp">${t("map")}</th><th class="wr">${t("wr")}</th>
         <th>${t("colW")}</th><th>${t("colL")}</th><th>${t("kd")}</th><th>${t("kda")}</th>
         <th>${t("acs")}</th><th>${t("hs")}</th><th class="ba l">${t("topAgent")}</th></tr></thead>
-        <tbody>${maps.map(mapRow).join("")}</tbody></table></div>`;
+        <tbody>${maps.map(mapRow).join("")}</tbody></table></div>`);
 
   const loc = lang === "en" ? "en-GB" : "it-IT";
   const lines = s.log || [];
@@ -1198,27 +1259,41 @@ function renderRoster(r) {
 
   const body = r.party
     ? teamCol(r.searching
-        ? t("partyQueue").replace("{q}", r.queue || "?")
-        : t("partyIdle"), allies)
+        ? t("partyQueue").replace("{q}", esc(r.queue || "?"))
+        : t("partyIdle"), allies, true)
     : r.ffa
     ? teamCol(t("ffa"), allies.concat(enemies))
     : `${teamCol(t("yourTeam"), allies)}
        ${enemies.length
-        ? teamCol(t("enemies"), enemies)
+        ? teamCol(t("enemies"), enemies, false, r.rankedFullStack)
         : r.enemiesHidden
         ? `<div class="team"><div class="label th">${t("enemies")}</div>
              <div class="teamnote">${t("enemiesLater")}</div></div>`
         : ""}`;
 
-  $("rosterBox").innerHTML = `<div class="teams">${body}</div>`;
+  const box = $("rosterBox");
+  const aperto = box.querySelector('.metbadge[aria-expanded="true"]');
+  const focus = document.activeElement;
+  const html = `<div class="teams">${body}</div>`;
+  if (messo.rosterBox !== html) {
+    metti("rosterBox", html);
+    for (const prima of [aperto, focus]) {
+      if (!prima?.matches(".metbadge")) continue;
+      const id = prima.getAttribute("aria-controls");
+      const nuovo = box.querySelector(`.metbadge[aria-controls="${CSS.escape(id)}"]`);
+      if (nuovo && prima === aperto) mostraIncontri(nuovo, true);
+      if (nuovo && prima === focus) nuovo.focus({preventScroll:true});
+    }
+  }
 }
 
-const teamCol = (title, rows) => `<div class="team">
+const teamCol = (title, rows, menu, fullStack = false) => {
+  const grouped = menu ? rows.length > 1 : rows.some(p => !p.me && p.party);
+  return `<div class="team">
     <div class="label th">${title} <em>· ${rows.length}</em></div>
-    <table class="roster">
+    <table class="roster${menu ? " menu" : ""}">
       <thead><tr>
-        <th class="l ag">${t("agent")}</th><th class="l nm">${t("name")}</th>
-        <th class="lv">${t("lvl")}</th>
+        ${menu ? "" : '<th class="ag"></th>'}<th class="l nm">${t("name")}</th>
         <th class="gm" title="${t("compGamesHint")}">${t("compGames")}</th>
         <th class="k">${t("kd")}</th><th class="s">${t("acs")}</th>
         <th class="h">${t("hs")}</th><th class="w">${t("wr")}</th>
@@ -1226,15 +1301,25 @@ const teamCol = (title, rows) => `<div class="team">
         <th class="pk">${t("peak")}</th>
         <th class="cp"></th>
       </tr></thead>
-      <tbody>${rows.map((p, i) => playerRow(p, i)).join("")}</tbody>
+      <tbody>${rows.map((p, i) => playerRow(p, i, menu, grouped, fullStack)).join("")}</tbody>
     </table>
   </div>`;
+};
 
-function stat(p, read) {
-  if (!p.stats) return '<td class="pending">·</td>';
-  if (!p.stats.games) return "<td>—</td>";
-  const v = read(p.stats);
-  return `<td>${v == null ? "—" : esc(v)}</td>`;
+function cifre(p) {
+  const s = p.stats;
+  const gm = `<td class="gm">${p.actGames == null ? "·" : (p.actGames || "—")}</td>`;
+  if (!s) return gm + '<td class="vuoto" colspan="4">· · ·</td>';
+  if (!s.games) return p.actGames === 0
+    ? `<td class="vuoto" colspan="5">${t("noRanked")}</td>`
+    : gm + '<td class="vuoto" colspan="4">—</td>';
+  const tono = (v, su, giu) =>
+    s.games < 5 || v == null ? "" : v >= su ? " good" : v < giu ? " bad" : "";
+  return gm
+    + `<td class="k${tono(s.kd, 1.1, 0.9)}">${dec(s.kd)}</td>`
+    + `<td class="s">${s.acs == null ? "—" : esc(s.acs)}</td>`
+    + `<td class="h">${s.hs == null ? "—" : esc(s.hs) + "%"}</td>`
+    + `<td class="w${tono(s.winRate, 55, 45)}">${s.winRate == null ? "—" : esc(s.winRate) + "%"}</td>`;
 }
 
 const TIER_COLORS = [
@@ -1251,6 +1336,7 @@ function progressoRR(tier, rr) {
 
 let conIcone = false;
 let arte = {};
+let volti = {};
 
 function cellaMappa(nome, cls) {
   const url = arte[nome];
@@ -1265,7 +1351,8 @@ function tierColor(tier) {
 }
 
 function rankChip(tier, label, act, rr) {
-  if (!label || label === "—") return '<span class="rk">—</span>';
+  if (!label || label === "—" || tier == null)
+    return `<span class="rk no${conIcone ? " ico" : ""}">${esc(label || "—")}</span>`;
   const extra = act ? `· ${act}`
     : (tier != null && tier >= 24 && rr != null ? `· ${rr} RR` : "");
   return `<span class="rk${conIcone && tier != null ? " ico" : ""}"`
@@ -1289,84 +1376,56 @@ function quandoFa(ms) {
   return t("agoMonths").replace("{n}", Math.round(giorni / 30));
 }
 
-function cifreIncontro(m) {
-  const fig = (v, k, tono) => `<div class="mfig">`
-    + `<div class="mv ${tono || ""}">${esc(String(v))}</div>`
-    + `<div class="mk">${esc(k)}</div></div>`;
-  const out = [fig(m.times, t("metGames"))];
-  if (m.ally) out.push(fig(m.ally, t("metAlly")));
-  if (m.enemy) out.push(fig(m.enemy, t("metFoe")));
-  if (m.won + m.lost > 0) {
-    out.push(fig(t("metRecShort").replace("{v}", m.won).replace("{s}", m.lost),
-                 t("metBal"),
-                 m.won > m.lost ? "good" : m.won < m.lost ? "bad" : ""));
-  }
-  return out.join("");
-}
-
-function testoIncontro(m) {
-  const parti = [];
-  parti.push(m.times === 1 ? t("metOnce") : t("metTimes").replace("{n}", m.times));
-  const ruoli = [];
-  if (m.ally) ruoli.push(t("metAsAlly").replace("{n}", m.ally));
-  if (m.enemy) ruoli.push(t("metAsFoe").replace("{n}", m.enemy));
-  let testa = parti[0] + (ruoli.length ? ": " + ruoli.join(", ") : "");
-  const righe = [testa];
-  righe.push(m.won + m.lost > 0
-    ? t("metRecord").replace("{v}", m.won).replace("{s}", m.lost)
-    : t("metNoRecord"));
-  return righe.join(". ") + ".";
-}
-
 function targhettaIncontro(p) {
   const m = p.met;
   if (!m || !m.times) return "";
-  return `<button class="metbadge" type="button" data-met="${esc(p.puuid)}"`
-    + ` title="${esc(t("metOpen"))}">${m.times}×</button>`;
+  const chi = esc(p.puuid);
+  const label = esc(m.times === 1 ? t("metOnce") : t("metTimes").replace("{n}", m.times));
+  return `<button class="metbadge" type="button" aria-controls="met-${chi}" aria-expanded="false"
+    aria-label="${label}" title="${label}"><svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M2 3v4h4M2.5 6.5a5.6 5.6 0 1 1 .6 4M8 4.8V8l2.2 1.4"/></svg>${esc(m.times)}×</button>`;
 }
 
-function rigaDettaglio(p) {
+function rigaDettaglio(p, menu) {
   const m = p.met;
   if (!m || !m.times) return "";
-  const righe = (m.list || []).map((x) => {
-    const esito = x.won === true ? t("metWon")
-      : x.won === false ? t("metLost") : t("metNoResult");
-    const segno = x.won === true ? "w" : x.won === false ? "l" : "d";
-    return `<tr><td class="res"><i class="${segno}"></i></td>`
-      + `<td>${esc(quandoFa(x.at))}</td>`
-      + `<td class="ms">${esc(x.at ? new Date(x.at).toLocaleString(lang === "en" ? "en-GB" : "it-IT",
-          { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "")}</td>`
-      + `<td class="mq">${esc(x.map || "—")}</td>`
-      + `<td class="ms">${esc(x.ally ? t("metWith") : t("metAgainst"))}</td>`
-      + `<td class="m${segno}">${esc(esito)}</td></tr>`;
+  const elenco = m.list || [];
+  const righe = elenco.map(x => {
+    const giorno = x.at ? new Date(x.at).toLocaleString(lang === "en" ? "en-GB" : "it-IT",
+      { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }) : "";
+    const tono = x.won === true ? "w" : x.won === false ? "l" : "";
+    const esito = t(tono === "w" ? "metWon" : tono === "l" ? "metLost" : "metUnknown");
+    return `<li class="metgame"><strong>${esc(x.map || "—")}</strong><span class="metagent">${esc(x.agent || "—")}</span>
+      <time><span>${esc(quandoFa(x.at))}</span><small>${esc(giorno)}</small></time>
+      <span class="metside">${esc(t(x.ally ? "metAlly" : "metFoe"))}</span>
+      <span class="metresult" data-result="${tono}">${esc(esito)}</span></li>`;
   });
-  const restanti = m.times - (m.list || []).length;
+  const testa = `<div class="metcols"><span>${t("map")}</span><span>${t("agent")}</span><span>${t("metDate")}</span><span>${t("metSide")}</span><span>${t("metOutcome")}</span></div>`;
   const meta = Math.ceil(righe.length / 2);
-  const colonne = righe.length > 3
-    ? `<table>${righe.slice(0, meta).join("")}</table>`
-      + `<table>${righe.slice(meta).join("")}</table>`
-    : `<table>${righe.join("")}</table>`;
-  return `<tr class="metrow" data-met="${esc(p.puuid)}" hidden><td colspan="12">
-      <div class="metbox">
-        <div class="metstat">${cifreIncontro(m)}</div>
-        <div class="metlist">${colonne}</div>
-        ${restanti > 0 ? `<div class="metvia">+ ${restanti}</div>` : ""}
-      </div></td></tr>`;
+  const gruppi = [righe.slice(0, meta), righe.slice(meta)].filter(gruppo => gruppo.length);
+  const liste = gruppi.map(gruppo => `<div class="metgroup">${testa}<ul class="metlist">${gruppo.join("")}</ul></div>`).join("");
+  const record = m.won + m.lost > 0 ? t("metRecShort").replace("{v}", m.won).replace("{s}", m.lost) : "";
+  const stats = [[m.ally, "metAlly"], [m.enemy, "metFoe"]].filter(([n]) => n)
+    .map(([n,k]) => `<span><b>${esc(n)}</b> ${esc(t(k))}</span>`).join("");
+  const parziale = elenco.length < m.times
+    ? t("metShown").replace("{n}", elenco.length).replace("{total}", m.times) : "";
+  return `<tr class="metrow" id="met-${esc(p.puuid)}" hidden><td colspan="${menu ? 10 : 11}">
+    <div class="metviewport"><div class="metbox${gruppi.length === 2 ? " metwide" : ""}"><div class="methead"><strong>${esc(t("metOpen"))}</strong>
+    <div class="metstat">${stats}<b>${esc(record)}</b></div></div>
+    <div class="metgroups">${liste}</div>${parziale ? `<div class="metvia">${esc(parziale)}</div>` : ""}</div></div></td></tr>`;
 }
 
-document.addEventListener("click", (ev) => {
+function mostraIncontri(button, aperto) {
+  button.setAttribute("aria-expanded", String(aperto));
+  document.getElementById(button.getAttribute("aria-controls")).hidden = !aperto;
+}
+
+document.addEventListener("click", ev => {
   const b = ev.target.closest(".metbadge");
   if (!b) return;
-  const chi = b.dataset.met;
-  const riga = document.querySelector(`.metrow[data-met="${CSS.escape(chi)}"]`);
-  if (!riga) return;
-  const apri = riga.hidden;
-  document.querySelectorAll(".metrow").forEach((r) => { r.hidden = true; });
-  document.querySelectorAll(".metbadge").forEach((x) => {
-    x.classList.remove("aperta");
-  });
-  riga.hidden = !apri;
-  b.classList.toggle("aperta", apri);
+  const prima = $("rosterBox").querySelector('.metbadge[aria-expanded="true"]');
+  if (prima) mostraIncontri(prima, false);
+  if (b !== prima) mostraIncontri(b, true);
 });
 
 function testoCopia(p) {
@@ -1409,32 +1468,36 @@ document.addEventListener("click", async (ev) => {
   setTimeout(() => b.classList.remove("fatto", "male"), 1200);
 });
 
-function playerRow(p, i) {
+function playerRow(p, i, menu, grouped, fullStack) {
+  const inParty = grouped && (menu || p.me || p.party);
   const nascosto = p.incognito && !p.me;
+  const g = fullStack ? null : p.pastGroup;
+  const gruppoStimato = !menu && !inParty && !nascosto && (g?.size === 2 || g?.size === 3);
+  const gruppo = fullStack ? "enemy-a" : gruppoStimato ? `${p.ally ? "ally" : "enemy"}-${g.label === "B" ? "b" : "a"}` : "";
+  const stima = gruppoStimato
+    ? `<span class="pastgroup" title="${esc(t("pastGroup"))}">${g.size === 2 ? "DUO" : "TRIO"}?</span>` : "";
   const cls = (p.me ? " me" : "") + (p.locked === false ? " soft" : "")
     + (i % 2 ? " pari" : "");
-  const lvl = p.level == null ? "—" : p.level;
+  const volto = volti[p.agent];
+  const ruolo = (p.agent && p.agent !== "—" ? `<b>${esc(p.agent)}</b>` : "")
+    + (p.level == null ? "" : `<span>${t("lvl")} ${esc(p.level)}</span>`);
   const shown = nascosto
     ? `<span class="anon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>${t("anon")}</span>`
     : !p.name ? "—"
     : `<a href="${esc(trackerUrl(p.name))}" target="_blank" rel="noopener"
          title="${esc(t("openOn").replace("{n}", p.name))}">${esc(p.name)}</a>`;
-  return `<tr class="${cls.trim()}">
-      <td class="ag l">${esc(p.agent)}</td>
-      <td class="nm l">${shown}${targhettaIncontro(p)}</td>
-      <td class="lv">${esc(lvl)}</td>
-      <td class="gm">${p.actGames == null ? "·" : (p.actGames || "—")}</td>
-      ${stat(p, s => dec(s.kd))}
-      ${stat(p, s => s.acs)}
-      ${stat(p, s => s.hs == null ? null : s.hs + "%")}
-      ${stat(p, s => s.winRate == null ? null : s.winRate + "%")}
+  return `<tr class="${cls.trim()}"${gruppo ? ` data-group="${gruppo}"` : ""}${inParty ? ` data-party title="${esc(t("partyMate"))}"` : ""}>
+      ${menu ? "" : `<td class="ag"><i${volto ? ` style="--arte:url('${esc(volto)}')"` : ""}>${
+        volto || !p.agent || p.agent === "—" ? "" : esc(p.agent[0])}</i></td>`}
+      <td class="nm l"><div class="chi">${shown}${stima}${targhettaIncontro(p)}</div><div class="ruolo">${ruolo}</div></td>
+      ${cifre(p)}
       <td class="r${p.stale ? " stale" : ""}">${rankChip(p.tier, p.tierName, "", p.rr)}</td>
       <td class="la">${p.lastTier != null ? rankChip(p.lastTier, p.lastTierName, "", p.lastRR)
         : rankChip(null, p.lastPlayed == null ? "—" : t(p.lastPlayed ? "unrated" : "notPlayed"), "")}</td>
       <td class="pk">${rankChip(p.peakTier, p.peakTierName, p.peakAct)}</td>
       <td class="cp"><button class="copybtn" type="button"
         title="${esc(t("copyHint"))}" data-copia="${esc(testoCopia(p))}"></button></td>
-    </tr>${rigaDettaglio(p)}`;
+    </tr>${rigaDettaglio(p, menu)}`;
 }
 
 function mapRow(m) {
@@ -1498,7 +1561,16 @@ function rapporti(k, d, a) {
   return `<td class="${tono(kd)}">${dec(kd)}</td><td class="${tono(kda)}">${dec(kda)}</td>`;
 }
 
-function mediaRow(ms) {
+function righeMedia(ms) {
+  const da = new Date();
+  if (da.getHours() < 5) da.setDate(da.getDate() - 1);
+  da.setHours(5, 0, 0, 0);
+  const oggi = ms.filter((m) => m.startedAt >= da.getTime());
+  return (oggi.length && oggi.length < ms.length ? mediaRow(oggi, t("histToday")) : "")
+    + mediaRow(ms, t("histAvg"));
+}
+
+function mediaRow(ms, voce) {
   const somma = (f) => ms.reduce((s, m) => s + (f(m) || 0), 0);
   const k = somma((m) => m.kills), d = somma((m) => m.deaths), a = somma((m) => m.assists);
   const colpi = (m) => (m.shots || {}).head + (m.shots || {}).body + (m.shots || {}).leg;
@@ -1510,7 +1582,7 @@ function mediaRow(ms) {
   const perse = ms.filter((m) => m.won === false).length;
   return `<tr>
     <td class="res"><span class="esito tot">${vinte}–${perse}</span></td>
-    <td class="map l" colspan="2">${t("histAvg")} · ${n}</td>
+    <td class="map l" colspan="2">${voce} · ${n}</td>
     <td>${(k / n).toFixed(1)}</td><td>${(d / n).toFixed(1)}</td><td>${(a / n).toFixed(1)}</td>
     ${rapporti(k, d, a)}
     <td>${Math.round(somma((m) => m.acs) / n)}</td>

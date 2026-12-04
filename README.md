@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="VALO-READOUT in action" width="100%">
+  <img src="docs/demo.gif" alt="VALO-READOUT showing live parties, ranked encounters, player stats and match history" width="100%">
 </p>
 
 ## Quick start
@@ -36,8 +36,8 @@ If Windows shows *"Windows protected your PC"*, click **More info → Run anyway
 | **Full lobby** | Agent, level, rank, last act, peak, ranked games, k/d, ACS, HS and win rate of every player |
 | **Your side** | Attack or defense, already in agent select |
 | **Match server** | Frankfurt, Paris, London... |
-| **Players you met** | A badge on anyone you played with or against, with the games you shared |
-| **Party** | Who you're queuing with, while you're in the menus |
+| **Players you met** | Open the encounter count to see past ranked games, maps, agents and results |
+| **Party** | Your party in the lobby and in game, marked with a shared color |
 | **Rank card** | Rank, RR, peak, act stats, top agent, best map |
 | **History, maps, acts** | Last 10 matches with RR, stats per map, every act you played |
 | **Local archive** | Every match it reads stays on your PC, even after Riot drops it |
@@ -83,7 +83,7 @@ No. It's a separate program with no overlay.
 <details>
 <summary><b>Can it show who is queued together in a match?</b></summary>
 
-No. Riot only exposes your own party, and only in the menus.
+Your party shares one color in game. A **DUO?** or **TRIO?** marks players on the same team who queued together in a previous match. In ranked, if your party of five was confirmed in the lobby, the opposing five-stack also shares a color.
 
 </details>
 

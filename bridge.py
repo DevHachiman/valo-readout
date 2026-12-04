@@ -48,6 +48,16 @@ MESSAGES = {
         "Removed %d unfinished lobbies (dodge or remake)",
     "Cache partite: %d":
         "Match cache: %d",
+    "matches.json non letto (%s)":
+        "Can't read matches.json (%s)",
+    "matches.json non salvato (%s)":
+        "Can't save matches.json (%s)",
+    "matches.json corrotto, spostato in %s":
+        "matches.json corrupt, moved to %s",
+    "matches.json ripristinato dal backup":
+        "matches.json restored from backup",
+    "matches.json ha %d partite, il backup %d. Backup non aggiornato.":
+        "matches.json has %d matches, the backup %d. Backup not updated.",
     "Cache lobby: %d partite":
         "Lobby cache: %d matches",
     "Cronologia competitive non leggibile: %s":
@@ -112,6 +122,8 @@ MESSAGES = {
         "Shutdown requested from the dashboard.",
     "Richiesta a %s bloccata, origine %s":
         "Request to %s blocked, origin %s",
+    "Richiesta bloccata, host %s":
+        "Request blocked, host %s",
     "Chiave HenrikDev salvata.":
         "HenrikDev key saved.",
     "Chiave HenrikDev salvata. Account non ancora su HenrikDev.":
@@ -180,8 +192,8 @@ class UILogHandler(logging.Handler):
 HERE = Path(__file__).resolve().parent
 WEB_DIR = HERE / "web"
 
-UI_VERSION = "75"
-APP_VERSION = "2.1"
+UI_VERSION = "76"
+APP_VERSION = "2.2"
 
 RELEASE_API = ("https://api.github.com/repos/DevHachiman/valo-readout/releases/latest")
 RELEASE_PAGE = "https://github.com/DevHachiman/valo-readout/releases/latest"
@@ -190,6 +202,7 @@ CONTROLLO_OGNI = 6 * 3600
 SCARICO_MAX = 200 * 1024 * 1024
 CODA_INCONTRI = "competitive"
 DETTAGLI_INCONTRI = 8
+PARTY_HISTORY_MAX = 128
 HOST_AMMESSI = ("github.com", "objects.githubusercontent.com",
                 "release-assets.githubusercontent.com")
 
@@ -373,6 +386,8 @@ LOCKFILE_PATH = Path(
 )
 SHOOTER_LOG = local_appdata() / "VALORANT" / "Saved" / "Logs" / "ShooterGame.log"
 CACHE_FILE = local_appdata() / "valo-readout" / "matches.json"
+BACKUP_FILE = local_appdata() / "valo-readout" / "matches.backup.json"
+BACKUP_OGNI = 86400
 STARTUP_LOG = local_appdata() / "valo-readout" / "bridge.log"
 PEEK_CACHE_FILE = local_appdata() / "valo-readout" / "peeked.json"
 INSTANCE_LOCK = local_appdata() / "valo-readout" / "bridge.lock"
@@ -424,6 +439,19 @@ def iso_ms(value: Any) -> int:
         testo = str(value).replace("Z", "+00:00")
         return int(datetime.datetime.fromisoformat(testo).timestamp() * 1000)
     return 0
+
+
+def arte_valida(url: Any) -> bool:
+    return bool(re.fullmatch(r"https://[\w./-]+", str(url or "")))
+
+
+def scrivi_intero(percorso: Path, testo: str) -> None:
+    provvisorio = percorso.with_name(percorso.name + ".tmp")
+    with open(provvisorio, "w", encoding="utf-8") as f:
+        f.write(testo)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(provvisorio, percorso)
 
 
 def remote_ssl() -> ssl.SSLContext:
@@ -511,10 +539,12 @@ class Henrik:
             return None
         await self._throttle()
         url = f"{HENRIK_BASE}/v1/by-puuid/lifetime/matches/{region}/{puuid}"
+        fretta = ({"timeout": aiohttp.ClientTimeout(total=6)}
+                  if self.vivo is False else {})
         try:
             async with self.session.get(
                 url, headers={"Authorization": self.key},
-                params={"mode": "competitive", "size": str(size)},
+                params={"mode": "competitive", "size": str(size)}, **fretta,
             ) as r:
                 self._risposta(r.status < 500)
                 if r.status != 200:
@@ -899,7 +929,7 @@ class Tracker:
         self.state = State()
         self.state.henrik = self.henrik.enabled
         self.state.henrik_key = self.henrik.key
-        self.clients: set[web.WebSocketResponse] = set()
+        self.clients: dict[web.WebSocketResponse, Any] = {}
         self._agents: dict[str, str] = {}
         self._maps: dict[str, str] = {}
         self._queues: dict[str, str] = {}
@@ -909,6 +939,7 @@ class Tracker:
         self._act_start: dict[str, str] = {}
         self._prev_act = ""
         self._row_cache: dict[str, dict[str, Any]] = {}
+        self._row_puuid = ""
         self._act_info: dict[str, dict[str, int]] = {}
         self._act_saved: dict[str, dict[str, int]] = {}
         self._last_loop_state = ""
@@ -920,6 +951,9 @@ class Tracker:
         self._roster_match = ""
         self._roster_loop = ""
         self._party_id = ""
+        self._compagni: set[str] = set()
+        self._party_match = ""
+        self._party_history: dict[str, dict[str, Any]] = {}
         self._presence_party = ""
         self._roster_at = 0.0
         self._match_id = ""
@@ -1155,14 +1189,13 @@ class Tracker:
         self.state.henrik_up = self.henrik.vivo
         self.state.updated_at = time.time()
         payload = json.dumps(self.state.to_json())
-        dead = []
-        for ws in list(self.clients):
+        for ws, trasporto in list(self.clients.items()):
             try:
-                await ws.send_str(payload)
+                await asyncio.wait_for(ws.send_str(payload), 5)
             except Exception:
-                dead.append(ws)
-        for ws in dead:
-            self.clients.discard(ws)
+                self.clients.pop(ws, None)
+                if trasporto is not None:
+                    trasporto.abort()
 
     async def fail(self, message: str, en: str = "") -> None:
         errore = BridgeError(message, en)
@@ -1212,7 +1245,8 @@ class Tracker:
                 d = await r.json()
                 self._agents = {a["uuid"].lower(): a["displayName"] for a in d["data"]}
                 self.state.agent_art = {a["displayName"]: a["displayIcon"]
-                                        for a in d["data"] if a.get("displayIcon")}
+                                        for a in d["data"]
+                                        if arte_valida(a.get("displayIcon"))}
         with contextlib.suppress(Exception):
             async with self.riot.session.get(
                 "https://valorant-api.com/v1/gamemodes/queues"
@@ -1228,7 +1262,7 @@ class Tracker:
                 for m in d["data"]:
                     if m.get("mapUrl"):
                         self._maps[m["mapUrl"].lower()] = m["displayName"]
-                    if m.get("listViewIcon"):
+                    if arte_valida(m.get("listViewIcon")):
                         self.state.map_art[m["displayName"]] = m["listViewIcon"]
         with contextlib.suppress(Exception):
             content = await self.riot.remote_get(
@@ -1266,23 +1300,72 @@ class Tracker:
 
 
     @staticmethod
-    def _read_row_file() -> dict[str, dict[str, Any]]:
+    def _leggi(percorso: Path) -> dict[str, dict[str, Any]]:
+        data = json.loads(percorso.read_text(encoding="utf-8"))
+        versione = data.get("v")
+        if versione == ROW_CACHE_VERSION:
+            return data.get("accounts") or {}
+        if versione == 2:
+            return {p: {"rows": r, "acts": {}}
+                    for p, r in (data.get("accounts") or {}).items()}
+        if data.get("puuid"):
+            return {data["puuid"]: {"rows": data.get("rows") or {},
+                                    "acts": {}}}
+        raise ValueError(f"formato {versione!r}")
+
+    @classmethod
+    def _read_row_file(cls) -> dict[str, dict[str, Any]]:
+        if not CACHE_FILE.exists():
+            return {}
+        try:
+            return cls._leggi(CACHE_FILE)
+        except OSError:
+            raise
+        except Exception:
+            scarto = CACHE_FILE.with_name(
+                f"matches.corrupt-{int(time.time())}.json")
+            os.replace(CACHE_FILE, scarto)
+            LOG.warning("matches.json corrotto, spostato in %s", scarto.name)
+        if not BACKUP_FILE.exists():
+            return {}
+        dati = cls._leggi(BACKUP_FILE)
+        scrivi_intero(CACHE_FILE, BACKUP_FILE.read_text(encoding="utf-8"))
+        LOG.warning("matches.json ripristinato dal backup")
+        return dati
+
+    def _fai_backup(self, tutti: dict[str, dict[str, Any]]) -> None:
         with contextlib.suppress(Exception):
-            data = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
-            versione = data.get("v")
-            if versione == ROW_CACHE_VERSION:
-                return data.get("accounts") or {}
-            if versione == 2:
-                return {p: {"rows": r, "acts": {}}
-                        for p, r in (data.get("accounts") or {}).items()}
-            if data.get("puuid"):
-                return {data["puuid"]: {"rows": data.get("rows") or {},
-                                        "acts": {}}}
-        return {}
+            if not CACHE_FILE.exists():
+                return
+            partite = sum(len(a.get("rows") or {}) for a in tutti.values())
+            if BACKUP_FILE.exists():
+                if time.time() - BACKUP_FILE.stat().st_mtime < BACKUP_OGNI:
+                    return
+                salvate = 0
+                with contextlib.suppress(Exception):
+                    salvate = sum(len(a.get("rows") or {})
+                                  for a in self._leggi(BACKUP_FILE).values())
+                if partite < salvate:
+                    LOG.warning("matches.json ha %d partite, il backup %d. "
+                                "Backup non aggiornato.", partite, salvate)
+                    return
+            scrivi_intero(BACKUP_FILE, CACHE_FILE.read_text(encoding="utf-8"))
 
     def load_row_cache(self) -> None:
+        self._row_puuid = ""
+        self._row_cache, self._act_saved, self._incontri = {}, {}, {}
+        self._party_history = {}
+        self._rifai_indice()
+        try:
+            tutti = self._read_row_file()
+        except Exception as exc:
+            LOG.warning("matches.json non letto (%s)", type(exc).__name__)
+            return
+        self._row_puuid = self.riot.puuid
+        self._fai_backup(tutti)
         with contextlib.suppress(Exception):
-            mio = self._read_row_file().get(self.riot.puuid) or {}
+            mio = tutti.get(self.riot.puuid) or {}
+            self._party_history = mio.get("partyHistory") or {}
             self._row_cache = mio.get("rows") or {}
             self._act_saved = mio.get("acts") or {}
             tutti_gli_incontri = mio.get("met") or {}
@@ -1314,6 +1397,7 @@ class Tracker:
                     "map": lob.get("map") or "",
                     "queue": lob.get("queue") or "",
                     "ally": bool(alleato),
+                    "agent": (lob.get("agents") or {}).get(pu),
                     "won": lob.get("won"),
                 })
         for v in indice.values():
@@ -1332,7 +1416,12 @@ class Tracker:
         if not gente:
             return
         prima = self._incontri.get(match_id) or {}
+        agents = dict(prima.get("agents") or {})
+        agents.update({p["puuid"]: p["agent"] for p in players
+                       if p.get("puuid") in gente and p.get("locked")
+                       and p.get("agent") not in (None, "", "—")})
         nuova = {
+            "agents": agents,
             "at": prima.get("at") or int(time.time() * 1000),
             "map": meta.get("map") or prima.get("map") or "",
             "queue": meta.get("queueId") or prima.get("queue") or "",
@@ -1349,6 +1438,58 @@ class Tracker:
                 self._incontri.pop(mid, None)
         self._rifai_indice()
         self._save_row_cache()
+
+    def ricorda_gruppi(self, mid: str, owner: str, det: dict[str, Any]) -> bool:
+        if not owner or owner != self._row_puuid or owner != self.riot.puuid:
+            return False
+        info = det.get("matchInfo") or {}
+        if info.get("matchId") != mid or not info.get("isCompleted"):
+            return False
+        players = det.get("players") or []
+        if not any(p.get("subject") == owner for p in players):
+            return False
+        gruppi: dict[tuple[str, str], set[str]] = {}
+        for p in players:
+            party = p.get("partyId")
+            team, uid = p.get("teamId"), p.get("subject")
+            if (not uid or not team or not isinstance(party, str)
+                    or not party.strip("0- ") or p.get("isObserver")):
+                continue
+            gruppi.setdefault((team, party), set()).add(uid)
+        self._party_history[mid] = {
+            "at": info.get("gameStartMillis") or 0,
+            "groups": [sorted(g) for g in gruppi.values() if 2 <= len(g) <= 3],
+        }
+        if len(self._party_history) > PARTY_HISTORY_MAX:
+            oldest = min(self._party_history, key=lambda k: self._party_history[k]["at"])
+            del self._party_history[oldest]
+        return True
+
+    def gruppi_probabili(self, players: list[dict[str, Any]], mid: str) -> None:
+        for ally in (True, False):
+            lato = {p["puuid"]: p for p in players if p["ally"] == ally
+                    and not (p["me"] or p["party"] or p["incognito"])}
+            if len(lato) < 2:
+                continue
+            candidati: dict[tuple[str, ...], int] = {}
+            for partita, dati in self._party_history.items():
+                if partita == mid:
+                    continue
+                for gruppo in dati["groups"]:
+                    if all(uid in lato for uid in gruppo):
+                        chiave = tuple(gruppo)
+                        candidati[chiave] = max(candidati.get(chiave, 0), dati["at"])
+            scelti = []
+            usati: set[str] = set()
+            for gruppo in sorted(candidati, key=lambda g: (-len(g), -candidati[g], g)):
+                if usati.isdisjoint(gruppo):
+                    scelti.append(gruppo)
+                    usati.update(gruppo)
+            for i, gruppo in enumerate(scelti):
+                for uid in gruppo:
+                    lato[uid]["pastGroup"] = {
+                        "size": len(gruppo), "label": chr(65 + i) if len(scelti) > 1 else "",
+                    }
 
     def _segna_esiti(self) -> None:
         cambiato = False
@@ -1390,7 +1531,7 @@ class Tracker:
             "lastAlly": ultima["ally"],
             "lastWon": ultima["won"],
             "list": [{"at": x["at"], "map": x["map"], "ally": x["ally"],
-                      "won": x["won"]}
+                      "won": x["won"], "agent": x["agent"]}
                      for x in storia[:DETTAGLI_INCONTRI]],
         }
 
@@ -1412,19 +1553,26 @@ class Tracker:
                 json.dumps({"v": CACHE_VERSION, "matches": rows}), encoding="utf-8")
 
     def _save_row_cache(self) -> None:
-        with contextlib.suppress(Exception):
-            if not self.riot.puuid:
-                return
+        if not self.riot.puuid:
+            return
+        try:
+            if self._row_puuid != self.riot.puuid:
+                self.load_row_cache()
+                if self._row_puuid != self.riot.puuid:
+                    return
             tutti = self._read_row_file()
             mio = tutti.get(self.riot.puuid) or {}
+            for mid, riga in (mio.get("rows") or {}).items():
+                self._row_cache.setdefault(mid, riga)
             acts = dict(mio.get("acts") or {})
             acts.update(self._act_saved)
             tutti[self.riot.puuid] = {"rows": self._row_cache, "acts": acts,
-                                      "met": self._incontri}
+                                      "met": self._incontri, "partyHistory": self._party_history}
             CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
-            CACHE_FILE.write_text(
-                json.dumps({"v": ROW_CACHE_VERSION, "accounts": tutti}),
-                encoding="utf-8")
+            scrivi_intero(CACHE_FILE, json.dumps(
+                {"v": ROW_CACHE_VERSION, "accounts": tutti}))
+        except Exception as exc:
+            LOG.warning("matches.json non salvato (%s)", type(exc).__name__)
 
     def queue_label(self, queue: str, flow: str = "") -> str:
         if str(flow or "").lower() == "shootingrange":
@@ -1682,6 +1830,7 @@ class Tracker:
         if not me:
             return None
 
+        self.ricorda_gruppi(match_id, puuid, det)
         st = me.get("stats") or {}
         rounds = st.get("roundsPlayed") or 0
         kills = st.get("kills", 0)
@@ -1895,6 +2044,8 @@ class Tracker:
             "region": self.riot.region,
         }
         self._row_cache.clear()
+        self._party_match = ""
+        self._compagni.clear()
         self.forget_roster()
         self.state.matches = []
         self.state.recent = {}
@@ -1905,11 +2056,13 @@ class Tracker:
         self.load_row_cache()
         return True
 
-    async def refresh_stats(self, reason: str = "") -> None:
+    async def refresh_stats(self, reason: str = "", muto: bool = False) -> None:
         if self._stats_lock.locked():
             return
         async with self._stats_lock:
-            if reason:
+            if muto:
+                LOG.debug("Aggiorno statistiche (%s)", reason)
+            elif reason:
                 LOG.info("Aggiorno statistiche (%s)", reason)
             else:
                 LOG.info("Aggiorno statistiche")
@@ -1943,6 +2096,9 @@ class Tracker:
                         regione_riprovata = True
                         self.state.account["region"] = self.riot.region
                         continue
+                    if muto:
+                        LOG.debug("Aggiornamento statistiche fallito: %s", exc)
+                        break
                     LOG.warning("Aggiornamento statistiche fallito: %s", exc)
                     self.state.error = f"Statistiche non aggiornate: {exc}"
                     self.state.error_en = f"Stats not refreshed: {getattr(exc, 'en', exc)}"
@@ -2005,13 +2161,39 @@ class Tracker:
             LOG.info("Stato partita: %s -> %s", self._last_loop_state or "?", loop)
             if loop == "MENUS" and self._last_loop_state in ("INGAME", "PREGAME"):
                 self.forget_roster()
-                asyncio.create_task(self._refresh_after_match())
+                self.programma_fine_partita()
         self._last_loop_state = loop
         return changed
 
-    async def _refresh_after_match(self) -> None:
+    def programma_fine_partita(self) -> None:
+        owner, mid = self.riot.puuid, self._party_match
+        self._party_match = ""
+        asyncio.create_task(self._refresh_after_match(owner, mid))
+
+    async def _refresh_after_match(self, owner: str, mid: str) -> None:
         await asyncio.sleep(6)
+        if self.riot.puuid != owner:
+            return
         await self.refresh_stats("fine partita")
+        if not mid:
+            return
+        for delay in (0, 20):
+            if delay:
+                await asyncio.sleep(delay)
+            if owner != self._row_puuid or owner != self.riot.puuid or mid in self._party_history:
+                return
+            try:
+                det = await self.riot.remote_get(f"{self.riot.pd}/match-details/v1/matches/{mid}")
+                if det and self.ricorda_gruppi(mid, owner, det):
+                    self._save_row_cache()
+                    return
+            except aiohttp.ClientResponseError as exc:
+                if exc.status != 404:
+                    LOG.debug("Match details: %s", short_error(exc))
+                    return
+            except Exception as exc:
+                LOG.debug("Match details: %s", short_error(exc))
+                return
 
     async def _read_presence_once(self) -> str:
         data = await self.riot.local_get("/chat/v4/presences")
@@ -2082,7 +2264,7 @@ class Tracker:
             self.forget_roster()
         await self.push()
         if loop == "MENUS" and was in ("INGAME", "PREGAME"):
-            asyncio.create_task(self._refresh_after_match())
+            self.programma_fine_partita()
 
 
     def forget_roster(self) -> bool:
@@ -2171,6 +2353,12 @@ class Tracker:
         if not found:
             return
         players, meta = found
+        for p in players:
+            p["party"] = p["ally"] and p["puuid"] in self._compagni
+        if loop == "INGAME" and not meta.get("ffa"):
+            self._party_match = match_id
+            if not meta.get("rankedFullStack"):
+                self.gruppi_probabili(players, match_id)
         with contextlib.suppress(Exception):
             self.ricorda_lobby(match_id, players, meta)
 
@@ -2184,7 +2372,8 @@ class Tracker:
 
         allies = [p for p in players if p["ally"]]
         enemies = [p for p in players if not p["ally"]]
-        rank_key = lambda p: (not p["me"], -(p["tier"] or 0), p["agent"])
+        rank_key = lambda p: (not p["me"], not p["party"],
+                              -(p["tier"] or 0), p["agent"])
         self.state.roster = {
             "matchId": match_id,
             "loop": loop,
@@ -2212,6 +2401,7 @@ class Tracker:
     async def mostra_party(self) -> bool:
         pid = self._presence_party
         if not pid:
+            self._compagni = set()
             return False
         try:
             party = await self.riot.remote_get(
@@ -2220,6 +2410,7 @@ class Tracker:
             LOG.debug("Party non leggibile: %s", short_error(exc))
             return False
         membri = (party or {}).get("Members") or []
+        self._compagni = {m.get("Subject") for m in membri} - {self.riot.puuid}
         if len(membri) < 2:
             return False
 
@@ -2275,6 +2466,9 @@ class Tracker:
         queue = (det.get("MatchmakingData") or {}).get("QueueID") or ""
         flow = det.get("ProvisioningFlow") or ""
         squadra = "" if queue in FFA_QUEUES or flow == "ShootingRange" else my_team
+        alleati = {p["puuid"] for p in players if p["ally"]}
+        full_stack = (queue == "competitive" and flow == "Matchmaking" and bool(my_team)
+                      and len(alleati) == 5 and alleati == (self._compagni | {self.riot.puuid}))
         punteggio = (self.state.live or {}).get("score") or []
         giocati = sum(x for x in punteggio if isinstance(x, int)) if punteggio else None
         return players, {
@@ -2283,6 +2477,7 @@ class Tracker:
             "queueId": queue,
             "ffa": queue in FFA_QUEUES,
             "myTeam": squadra,
+            "rankedFullStack": full_stack,
             "side": side_label(squadra, giocati, queue),
             "server": server_label(det.get("GamePodID", "")),
             "enemiesHidden": False,
@@ -2628,6 +2823,7 @@ class Tracker:
                 else:
                     LOG.info("%s In attesa.", why)
                 self.state.bridge = "waiting_game"
+                self.state.error = self.state.error_en = None
                 self._last_loop_state = ""
                 self.state.live = {}
                 self.forget_roster()
@@ -2718,18 +2914,20 @@ class Tracker:
             )
 
     async def watch_log(self) -> None:
-        seen = -1
+        seen = None
         while True:
             await asyncio.sleep(2)
-            if len(LOG_LINES) != seen and self.clients:
-                seen = len(LOG_LINES)
+            ultima = LOG_LINES[-1] if LOG_LINES else None
+            if ultima is not seen and self.clients:
+                seen = ultima
                 await self.push()
 
     async def periodic_refresh(self) -> None:
         while True:
             await asyncio.sleep(180)
             if self._last_loop_state in ("MENUS", "", "AWAY"):
-                await self.refresh_stats("periodico")
+                await self.refresh_stats(
+                    "periodico", self.state.bridge == "waiting_game")
             elif self.henrik.enabled:
                 await self.henrik.lifetime(self.riot.puuid, self.riot.region, size=1)
                 await self.push()
@@ -2841,6 +3039,7 @@ def mock_state() -> State:
             mock_player("Zenit#123", "Cypher", False, 16),
         ],
     }
+    s.roster["allies"][1]["party"] = True
     s.rank = {
         "tier": 27, "tierName": "Radiant", "rr": 431,
         "peakTier": 27, "peakTierName": "Radiant", "peakSeason": "Episode 7 // Act 3",
@@ -2856,15 +3055,24 @@ def mock_state() -> State:
 LOOPBACK = ("127.0.0.1", "localhost", "[::1]", "::1")
 
 
-def origin_allowed(request: web.Request) -> bool:
-    origin = request.headers.get("Origin")
-    if not origin:
-        return True
+def nomi_locali(request: web.Request, schema: str = "") -> set[str]:
     sock = request.transport.get_extra_info("sockname") if request.transport else None
     porta = sock[1] if sock else None
     if porta is None:
-        return False
-    return origin.lower() in {f"http://{h}:{porta}" for h in LOOPBACK}
+        return set()
+    nomi = {f"{schema}{h}:{porta}" for h in LOOPBACK}
+    if porta == 80:
+        nomi.update(f"{schema}{h}" for h in LOOPBACK)
+    return nomi
+
+
+def origin_allowed(request: web.Request) -> bool:
+    origin = request.headers.get("Origin")
+    return not origin or origin.lower() in nomi_locali(request, "http://")
+
+
+def host_allowed(request: web.Request) -> bool:
+    return (request.headers.get("Host") or "").lower() in nomi_locali(request)
 
 
 def build_app(tracker: Tracker,
@@ -2873,6 +3081,11 @@ def build_app(tracker: Tracker,
 
     @web.middleware
     async def solo_da_qui(request: web.Request, handler):
+        if not host_allowed(request):
+            LOG.warning("Richiesta bloccata, host %s",
+                        (request.headers.get("Host") or "")[:60])
+            return web.json_response({"ok": False, "why": "host non ammesso"},
+                                     status=403)
         if request.path in ("/ws", "/api/quit", "/api/henrik-key",
                             "/api/refresh",
                             "/api/update") and not origin_allowed(request):
@@ -2883,6 +3096,12 @@ def build_app(tracker: Tracker,
         return await handler(request)
 
     app.middlewares.append(solo_da_qui)
+
+    async def intestazioni(_: web.Request, risposta: web.StreamResponse) -> None:
+        risposta.headers["X-Frame-Options"] = "DENY"
+        risposta.headers["X-Content-Type-Options"] = "nosniff"
+
+    app.on_response_prepare.append(intestazioni)
 
     async def index(_: web.Request) -> web.StreamResponse:
         page = find_index()
@@ -2906,7 +3125,7 @@ def build_app(tracker: Tracker,
     async def ws_handler(request: web.Request) -> web.WebSocketResponse:
         ws = web.WebSocketResponse(heartbeat=25)
         await ws.prepare(request)
-        tracker.clients.add(ws)
+        tracker.clients[ws] = request.transport
         LOG.info("Dashboard collegato (%d attivi)", len(tracker.clients))
         try:
             await ws.send_str(json.dumps(tracker.state.to_json()))
@@ -2916,7 +3135,7 @@ def build_app(tracker: Tracker,
                 if msg.type == aiohttp.WSMsgType.TEXT and msg.data == "refresh":
                     asyncio.create_task(tracker.refresh_stats("dal dashboard"))
         finally:
-            tracker.clients.discard(ws)
+            tracker.clients.pop(ws, None)
             LOG.info("Dashboard scollegato (%d attivi)", len(tracker.clients))
         return ws
 
@@ -3008,8 +3227,16 @@ def already_open(url: str, open_browser: bool) -> BridgeError:
                        f"Tracker already running on {url}.")
 
 
+def ignora_reset(loop: asyncio.AbstractEventLoop,
+                 contesto: dict[str, Any]) -> None:
+    if isinstance(contesto.get("exception"), ConnectionResetError):
+        return
+    loop.default_exception_handler(contesto)
+
+
 async def run(port: int, mock: bool, history: int, open_browser: bool,
               peek: int = PEEK_ACT) -> None:
+    asyncio.get_running_loop().set_exception_handler(ignora_reset)
     timeout = aiohttp.ClientTimeout(total=30)
     connector = aiohttp.TCPConnector(ssl=remote_ssl())
     async with aiohttp.ClientSession(timeout=timeout, connector=connector) as session:
@@ -3105,6 +3332,9 @@ async def run(port: int, mock: bool, history: int, open_browser: bool,
         finally:
             for t in tasks:
                 t.cancel()
+            for trasporto in list(tracker.clients.values()):
+                if trasporto is not None:
+                    trasporto.abort()
             await runner.cleanup()
             clear_instance_lock(port)
             if tracker.rilancia:
