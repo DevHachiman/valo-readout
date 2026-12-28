@@ -193,7 +193,7 @@ HERE = Path(__file__).resolve().parent
 WEB_DIR = HERE / "web"
 
 UI_VERSION = "76"
-APP_VERSION = "2.2"
+APP_VERSION = "2.2.0"
 
 RELEASE_API = ("https://api.github.com/repos/DevHachiman/valo-readout/releases/latest")
 RELEASE_PAGE = "https://github.com/DevHachiman/valo-readout/releases/latest"
@@ -2046,6 +2046,8 @@ class Tracker:
         self._row_cache.clear()
         self._party_match = ""
         self._compagni.clear()
+        self._presence_party = ""
+        self.state.live = {}
         self.forget_roster()
         self.state.matches = []
         self.state.recent = {}
@@ -2110,17 +2112,37 @@ class Tracker:
             await self.push()
 
 
-    def _apply_presence(self, private_b64: str) -> bool:
+    @staticmethod
+    def _decode_presence(value: str) -> dict[str, Any]:
         try:
-            pad = "=" * (-len(private_b64) % 4)
-            data = json.loads(base64.b64decode(private_b64 + pad))
-        except Exception:
-            return False
+            data = json.loads(base64.b64decode(value + "=" * (-len(value) % 4)))
+        except (ValueError, TypeError):
+            return {}
+        return data if isinstance(data, dict) else {}
 
+    @staticmethod
+    def _party_info(data: dict[str, Any]) -> tuple[str, int | None]:
+        nested = data.get("partyPresenceData")
+        if not isinstance(nested, dict):
+            nested = {}
+        pid = nested.get("partyId") or data.get("partyId") or ""
+        if not isinstance(pid, str) or not pid.strip("0- "):
+            pid = ""
+        match = data.get("matchPresenceData")
+        size = nested.get("partySize") or data.get("partySize")
+        if size is None and isinstance(match, dict):
+            size = match.get("partySize")
+        return pid, size if type(size) is int and size > 0 else None
+
+    def _apply_presence(self, data: dict[str, Any]) -> bool:
+        if not data:
+            return False
         dentro = data.get("matchPresenceData") or {}
-        self._presence_party = str(
-            data.get("partyId")
-            or (data.get("partyPresenceData") or {}).get("partyId") or "")
+        pid, size = self._party_info(data)
+        if (pid and pid != self._presence_party) or size == 1:
+            self._compagni.clear()
+        if pid or not self._compagni:
+            self._presence_party = pid
 
         def campo(nome, default=""):
             v = data.get(nome)
@@ -2146,14 +2168,14 @@ class Tracker:
             "loopLabel": STATE_LABELS.get(loop, loop or "—"),
             "queue": self.queue_label(queue, campo("provisioningFlow")),
             "map": self.map_label(campo("matchMap")),
-            "partySize": campo("partySize", None),
+            "partySize": size,
             "provisioning": campo("provisioningFlow"),
             "score": [ally, enemy] if loop == "INGAME" else None,
             "roundsPlayed": (ally or 0) + (enemy or 0) if loop == "INGAME" else None,
         }
 
         cambio_fase = loop != self._last_loop_state
-        changed = cambio_fase
+        changed = cambio_fase or prima.get("partySize") != size
         if prima.get("roundsPlayed") != self.state.live.get("roundsPlayed"):
             self.aggiorna_lato()
             changed = True
@@ -2186,6 +2208,10 @@ class Tracker:
                 det = await self.riot.remote_get(f"{self.riot.pd}/match-details/v1/matches/{mid}")
                 if det and self.ricorda_gruppi(mid, owner, det):
                     self._save_row_cache()
+                    roster = self.state.roster
+                    if roster.get("loop") == "INGAME" and roster.get("matchId") != mid:
+                        self._aggiorna_gruppi(forza=True)
+                        await self.push()
                     return
             except aiohttp.ClientResponseError as exc:
                 if exc.status != 404:
@@ -2197,15 +2223,30 @@ class Tracker:
 
     async def _read_presence_once(self) -> str:
         data = await self.riot.local_get("/chat/v4/presences")
-        for p in data.get("presences", []):
-            if p.get("puuid") != self.riot.puuid:
-                continue
-            if str(p.get("product", "")).lower() != "valorant":
-                continue
-            if self._apply_presence(p.get("private", "")):
-                await self.push()
-            return "ok"
-        return "assente"
+        presenze = {p["puuid"]: p for p in data.get("presences", [])
+                    if p.get("puuid") and str(p.get("product", "")).lower() == "valorant"}
+        mia = presenze.pop(self.riot.puuid, None)
+        if mia is None:
+            return "assente"
+        data = self._decode_presence(mia.get("private") or "")
+        changed = self._apply_presence(data)
+        pid, size = self._party_info(data)
+        if pid and size != 1:
+            confermati = set()
+            for uid, presenza in presenze.items():
+                dati = self._decode_presence(presenza.get("private") or "")
+                altro, _ = self._party_info(dati)
+                if altro == pid:
+                    confermati.add(uid)
+                elif altro:
+                    self._compagni.discard(uid)
+            candidati = self._compagni | confermati
+            if size and len(candidati) > size - 1:
+                candidati = confermati if len(confermati) <= size - 1 else set()
+            self._compagni = candidati
+        if self._aggiorna_gruppi() or changed:
+            await self.push()
+        return "ok"
 
     async def current_match_id(self, max_age: float = 3.0) -> tuple[str, str]:
         if time.time() - self._match_at < max_age:
@@ -2313,6 +2354,42 @@ class Tracker:
             with contextlib.suppress(Exception):
                 await self.refresh_roster(force=True)
 
+    def _aggiorna_gruppi(self, forza: bool = False) -> bool:
+        roster = self.state.roster
+        loop = roster.get("loop")
+        if loop not in ("PREGAME", "INGAME"):
+            return False
+        alleati = roster["allies"]
+        squadra = {p["puuid"] for p in alleati if p["puuid"]}
+        compagni = squadra & self._compagni
+        live = self.state.live
+        if live.get("loopState") != loop:
+            live = {}
+        size = live.get("partySize")
+        flow = roster.get("provisioning") or live.get("provisioning")
+        matchmaking = flow == "Matchmaking"
+        completa = (matchmaking and not roster.get("ffa") and len(squadra) == 5
+                    and self.riot.puuid in squadra)
+        if completa and size == 5:
+            compagni = squadra - {self.riot.puuid}
+        elif size and len(compagni) >= size:
+            compagni = set()
+        ranked = (completa and loop == "INGAME" and roster.get("queueId") == "competitive"
+                  and len(compagni) == 4 and size in (None, 5))
+        if (not forza and roster.get("rankedFullStack") == ranked
+                and all(p.get("party") == (p["puuid"] in compagni) for p in alleati)):
+            return False
+
+        roster["rankedFullStack"] = ranked
+        players = alleati + roster["enemies"]
+        for p in players:
+            p["party"] = p["ally"] and p["puuid"] in compagni
+            p.pop("pastGroup", None)
+        if loop == "INGAME" and not roster.get("ffa") and not ranked:
+            self.gruppi_probabili(players, roster["matchId"])
+        alleati.sort(key=lambda p: (not p["me"], not p["party"], -(p["tier"] or 0), p["agent"]))
+        return True
+
     async def refresh_roster(self, force: bool = False) -> None:
         self._roster_at = time.time()
         if force:
@@ -2333,6 +2410,8 @@ class Tracker:
         self._party_id = ""
         if (not force and loop == "INGAME" and match_id == self._roster_match
                 and self._roster_loop == "INGAME"):
+            if self._aggiorna_gruppi():
+                await self.push()
             self._avvia_medie([p["puuid"]
                                for lato in ("allies", "enemies")
                                for p in self.state.roster.get(lato, [])])
@@ -2353,12 +2432,8 @@ class Tracker:
         if not found:
             return
         players, meta = found
-        for p in players:
-            p["party"] = p["ally"] and p["puuid"] in self._compagni
         if loop == "INGAME" and not meta.get("ffa"):
             self._party_match = match_id
-            if not meta.get("rankedFullStack"):
-                self.gruppi_probabili(players, match_id)
         with contextlib.suppress(Exception):
             self.ricorda_lobby(match_id, players, meta)
 
@@ -2372,15 +2447,14 @@ class Tracker:
 
         allies = [p for p in players if p["ally"]]
         enemies = [p for p in players if not p["ally"]]
-        rank_key = lambda p: (not p["me"], not p["party"],
-                              -(p["tier"] or 0), p["agent"])
         self.state.roster = {
             "matchId": match_id,
             "loop": loop,
-            "allies": sorted(allies, key=rank_key),
-            "enemies": sorted(enemies, key=rank_key),
+            "allies": allies,
+            "enemies": sorted(enemies, key=lambda p: (-(p["tier"] or 0), p["agent"])),
             **meta,
         }
+        self._aggiorna_gruppi(forza=True)
         if (match_id, loop) != (self._roster_match, self._roster_loop):
             LOG.info("Roster partita %s (%s): %d in squadra, %d avversari",
                      match_id[:8], loop.lower(), len(allies), len(enemies))
@@ -2409,8 +2483,13 @@ class Tracker:
         except Exception as exc:
             LOG.debug("Party non leggibile: %s", short_error(exc))
             return False
+        if pid != self._presence_party:
+            return False
         membri = (party or {}).get("Members") or []
-        self._compagni = {m.get("Subject") for m in membri} - {self.riot.puuid}
+        presenti = {m["Subject"] for m in membri if m.get("Subject")}
+        if self.riot.puuid not in presenti:
+            return False
+        self._compagni = presenti - {self.riot.puuid}
         if len(membri) < 2:
             return False
 
@@ -2466,9 +2545,6 @@ class Tracker:
         queue = (det.get("MatchmakingData") or {}).get("QueueID") or ""
         flow = det.get("ProvisioningFlow") or ""
         squadra = "" if queue in FFA_QUEUES or flow == "ShootingRange" else my_team
-        alleati = {p["puuid"] for p in players if p["ally"]}
-        full_stack = (queue == "competitive" and flow == "Matchmaking" and bool(my_team)
-                      and len(alleati) == 5 and alleati == (self._compagni | {self.riot.puuid}))
         punteggio = (self.state.live or {}).get("score") or []
         giocati = sum(x for x in punteggio if isinstance(x, int)) if punteggio else None
         return players, {
@@ -2477,7 +2553,7 @@ class Tracker:
             "queueId": queue,
             "ffa": queue in FFA_QUEUES,
             "myTeam": squadra,
-            "rankedFullStack": full_stack,
+            "provisioning": flow,
             "side": side_label(squadra, giocati, queue),
             "server": server_label(det.get("GamePodID", "")),
             "enemiesHidden": False,
@@ -2502,6 +2578,7 @@ class Tracker:
             "queue": self.queue_label(queue),
             "queueId": queue,
             "ffa": ffa,
+            "provisioning": det.get("ProvisioningFlow"),
             "side": "" if ffa else side_label(
                 (det.get("AllyTeam") or {}).get("TeamID", ""), None, queue),
             "server": server_label(det.get("GamePodID", "")),
@@ -2891,7 +2968,8 @@ class Tracker:
                                 continue
                             if pr.get("product") != "valorant":
                                 continue
-                            self._apply_presence(pr.get("private", ""))
+                            self._apply_presence(self._decode_presence(pr.get("private") or ""))
+                            self._aggiorna_gruppi()
                             await self.push()
             except asyncio.CancelledError:
                 raise

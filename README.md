@@ -83,7 +83,7 @@ No. It's a separate program with no overlay.
 <details>
 <summary><b>Can it show who is queued together in a match?</b></summary>
 
-Your party shares one color in game. A **DUO?** or **TRIO?** marks players on the same team who queued together in a previous match. In ranked, if your party of five was confirmed in the lobby, the opposing five-stack also shares a color.
+A cyan border marks your party in game. **DUO?** and **TRIO?** mark players who queued together in a previous match. Each group gets its own color. In ranked, when your party has five players, the opposing team shares one color too.
 
 </details>
 

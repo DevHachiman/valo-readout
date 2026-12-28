@@ -256,7 +256,7 @@ table.roster{min-width:1160px;table-layout:fixed;margin-top:2px}
 .roster tbody td{height:54px;line-height:1.2}
 .roster .rk{max-width:100%;overflow:hidden}
 table.roster > tbody > tr:last-child > td{border-bottom:none}
-.roster .ag{width:54px}
+.roster .ag{width:59px}
 .roster .gm{width:52px}
 .roster .cp{width:30px}
 .copybtn{
@@ -357,7 +357,8 @@ table.roster > tbody > tr:last-child > td{border-bottom:none}
 
 .roster th.r,.roster td.r,.roster th.la,.roster td.la,.roster th.pk,.roster td.pk{text-align:left}
 .roster th.r,.roster td.r{padding-left:18px}
-.roster th.ag,.roster td.ag{padding-left:9px}
+.roster th.ag,.roster td.ag{padding-left:12px}
+.roster.menu .nm{padding-left:24px}
 .roster td.ag i{
   display:grid;place-items:center;width:36px;height:36px;
   background:var(--arte,none) center/cover no-repeat var(--raise);
@@ -376,7 +377,6 @@ table.roster > tbody > tr:last-child > td{border-bottom:none}
 .roster .ruolo span{letter-spacing:.06em;color:var(--muted)}
 .roster .ruolo b{font-weight:inherit}
 .roster .ruolo b + span{margin-left:10px}
-.roster.menu .nm{padding-left:12px}
 table.roster.menu > tbody > tr > td{height:46px}
 .roster td.nm{
   color:var(--ivory);font-family:var(--disp);font-size:15px;font-weight:600;
@@ -402,17 +402,27 @@ table.roster > tbody > tr.me > td{background:color-mix(in srgb,var(--signal) 7%,
 .roster [data-group="ally-b"]{--group-color:#87cf77}
 .roster [data-group="enemy-a"]{--group-color:#ff8599}
 .roster [data-group="enemy-b"]{--group-color:#f6cb68}
-.roster tr:is([data-party],[data-group]) > td:first-child{position:relative}
-.roster tr:is([data-party],[data-group]) > td:first-child::before{
-  content:"";position:absolute;left:1px;top:50%;transform:translateY(-50%);
-  width:2px;height:16px;border-radius:1px;background:var(--group-color,var(--cyan));pointer-events:none;
+.roster [data-party]{--group-color:#55dcf2}
+.roster tr:is([data-party],[data-group]) td.ag i{
+  border-color:var(--panel-2);border-radius:4px;
+  outline:2px solid var(--group-color);
+  box-shadow:0 0 9px color-mix(in srgb,var(--group-color) 24%,transparent);
+}
+.roster.menu tr[data-party] td.nm{position:relative}
+.roster.menu tr[data-party] td.nm::before{
+  content:"";position:absolute;left:6px;top:50%;transform:translateY(-50%);
+  width:10px;height:10px;box-sizing:border-box;border:2px solid var(--group-color);
+  border-radius:3px;pointer-events:none;
 }
 table.roster > tbody > tr:not(.metrow,.me):hover > td{background:var(--raise)}
 .roster td.r,.roster td.la,.roster td.pk{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .roster td.r.stale .rk{opacity:.45}
-.roster tr.me td.ag i{border-color:var(--signal)}
+.roster tr.me:not([data-party]) td.ag i{border-color:var(--signal)}
 .roster tr.me td.nm{color:var(--signal);font-weight:700}
-.roster tr.soft td.ag i{opacity:.4}
+.roster tr.soft td.ag i{
+  background-image:linear-gradient(#0e131a99,#0e131a99),var(--arte,none);
+  color:var(--dim);
+}
 .roster tr.soft .ruolo{font-style:italic}
 
 .roster td.nm a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
@@ -1746,7 +1756,9 @@ function mostraVersione(v) {
   const box = $("appver");
   if (box.dataset.v === String(v)) return;
   box.dataset.v = String(v);
-  box.textContent = (v ? `v${v} · ` : "")
+  const label = v.replace(/^(\d+\.\d+)\.0$/, "$1");
+  box.title = v ? `v${v}` : "";
+  box.textContent = (label ? `v${label} · ` : "")
     + `© ${new Date().getFullYear()} DevHachiman · `;
   const a = document.createElement("a");
   a.href = "https://github.com/DevHachiman";
