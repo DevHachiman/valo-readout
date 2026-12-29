@@ -13,6 +13,7 @@ import os
 import random
 import re
 import ssl
+import struct
 import subprocess
 import sys
 import threading
@@ -124,6 +125,8 @@ MESSAGES = {
         "Request to %s blocked, origin %s",
     "Richiesta bloccata, host %s":
         "Request blocked, host %s",
+    "Discord collegato, stato attivo.":
+        "Discord connected, status active.",
     "Chiave HenrikDev salvata.":
         "HenrikDev key saved.",
     "Chiave HenrikDev salvata. Account non ancora su HenrikDev.":
@@ -192,12 +195,18 @@ class UILogHandler(logging.Handler):
 HERE = Path(__file__).resolve().parent
 WEB_DIR = HERE / "web"
 
-UI_VERSION = "76"
-APP_VERSION = "2.2.0"
+UI_VERSION = "77"
+APP_VERSION = "2.3"
 
 RELEASE_API = ("https://api.github.com/repos/DevHachiman/valo-readout/releases/latest")
 RELEASE_PAGE = "https://github.com/DevHachiman/valo-readout/releases/latest"
 NOME_EXE = "valo-readout.exe"
+REPO_PAGE = "https://github.com/DevHachiman/valo-readout"
+DISCORD_APP = "1587543929975480323"
+DISCORD_OGNI = 20
+DISCORD_PIPE = r"\\.\pipe\discord-ipc-{}"
+RANK_ART = ("https://media.valorant-api.com/competitivetiers/"
+            "03621f52-342b-cf4e-4f86-9350a49c6d04/{}/largeicon.png")
 CONTROLLO_OGNI = 6 * 3600
 SCARICO_MAX = 200 * 1024 * 1024
 CODA_INCONTRI = "competitive"
@@ -395,6 +404,7 @@ PEEK_CACHE_MAX = 12000
 INCONTRI_MAX = 4000
 INCONTRI_ATTESA = 7 * 86400
 TIER_DIR = local_appdata() / "valo-readout" / "tiers"
+DISCORD_OFF = local_appdata() / "valo-readout" / "discord.off"
 PEEK_ACT = -1
 
 
@@ -862,6 +872,7 @@ class State:
     henrik: bool = False
     henrik_up: bool | None = None
     henrik_key: str = ""
+    discord: bool | None = None
     tier_icons: bool = False
     mock: bool = False
     account: dict[str, Any] = field(default_factory=dict)
@@ -886,6 +897,7 @@ class State:
             "henrikUp": self.henrik_up,
             "tierIcons": self.tier_icons,
             "henrikKey": self.henrik_key,
+            "discord": self.discord,
             "mock": self.mock,
             "account": self.account,
             "live": self.live,
@@ -929,6 +941,8 @@ class Tracker:
         self.state = State()
         self.state.henrik = self.henrik.enabled
         self.state.henrik_key = self.henrik.key
+        if DISCORD_APP:
+            self.state.discord = not DISCORD_OFF.exists()
         self.clients: dict[web.WebSocketResponse, Any] = {}
         self._agents: dict[str, str] = {}
         self._maps: dict[str, str] = {}
@@ -2137,7 +2151,8 @@ class Tracker:
     def _apply_presence(self, data: dict[str, Any]) -> bool:
         if not data:
             return False
-        dentro = data.get("matchPresenceData") or {}
+        livelli = [data] + [v for k in ("matchPresenceData", "partyPresenceData")
+                            if isinstance(v := data.get(k), dict)]
         pid, size = self._party_info(data)
         if (pid and pid != self._presence_party) or size == 1:
             self._compagni.clear()
@@ -2145,10 +2160,8 @@ class Tracker:
             self._presence_party = pid
 
         def campo(nome, default=""):
-            v = data.get(nome)
-            if v in (None, ""):
-                v = dentro.get(nome)
-            return default if v in (None, "") else v
+            return next((v for d in livelli
+                         if (v := d.get(nome)) not in (None, "")), default)
 
         loop = campo("sessionLoopState")
         if not loop:
@@ -2165,6 +2178,8 @@ class Tracker:
         prima = self.state.live or {}
         self.state.live = {
             "loopState": loop,
+            "queueId": queue,
+            "searching": campo("partyState") == "MATCHMAKING",
             "loopLabel": STATE_LABELS.get(loop, loop or "—"),
             "queue": self.queue_label(queue, campo("provisioningFlow")),
             "map": self.map_label(campo("matchMap")),
@@ -3011,6 +3026,135 @@ class Tracker:
                 await self.push()
 
 
+class Discord:
+
+    def __init__(self, tracker: Tracker) -> None:
+        self.tracker = tracker
+        self._fase = ""
+        self._da = 0
+        self._lettore: asyncio.StreamReader | None = None
+        self._canale: asyncio.StreamWriter | None = None
+
+    def attivita(self) -> dict[str, Any] | None:
+        s = self.tracker.state
+        live = s.live or {}
+        fase = live.get("loopState") or ""
+        if fase == "AWAY":
+            fase = "MENUS"
+        if s.bridge != "connected" or fase not in ("MENUS", "PREGAME", "INGAME"):
+            self._fase = ""
+            return None
+        if fase != self._fase:
+            self._fase, self._da = fase, int(time.time())
+        if not s.discord:
+            return None
+
+        coda, mappa = (v if (v := live.get(k)) != "—" else ""
+                       for k in ("queue", "map"))
+        coda = (coda or "").replace(":", "")
+        punti = live.get("score") or []
+        if fase == "MENUS":
+            titolo = (coda, "In Queue") if live.get("searching") else ("In Lobby",)
+            mappa = ""
+        elif fase == "PREGAME":
+            titolo = (coda, "Agent Select")
+        elif (all(isinstance(x, int) for x in punti) and len(punti) == 2
+              and live.get("queueId") not in FFA_QUEUES
+              and live.get("provisioning") != "ShootingRange"):
+            titolo = (coda or "In Game", f"{punti[0]} - {punti[1]}")
+        else:
+            titolo = (coda or "In Game",)
+
+        agente = ""
+        if fase != "MENUS":
+            agente = next((p["agent"] for p in (s.roster or {}).get("allies", [])
+                           if p["me"] and p["locked"] and p["agent"] != "—"), "")
+        size = live.get("partySize")
+        gruppo = ("" if not size else "Solo" if size == 1
+                  else f"Party {size}/5" if size <= 5 else f"Party {size}")
+
+        tier = (s.rank or {}).get("tier") or 0
+        rango = (RANK_ART.format(tier), tier_name(tier)) if tier > 2 else None
+        arte = s.map_art.get(mappa or "", "").replace("listviewicon", "splash")
+        immagini = [x for x in ((arte, mappa) if arte else None, rango) if x]
+        figure = {}
+        for chiave, (url, testo) in zip(("large", "small"), immagini):
+            figure[f"{chiave}_image"], figure[f"{chiave}_text"] = url, testo
+
+        primo = rango[1] if fase == "MENUS" and rango else agente
+        fuori = {
+            "details": ": ".join(x for x in titolo if x),
+            "state": " | ".join(x for x in (primo, gruppo) if x),
+            "timestamps": {"start": self._da},
+            "assets": figure,
+            "buttons": [{"label": "Get VALO-READOUT", "url": REPO_PAGE}],
+        }
+        return {k: v for k, v in fuori.items() if v}
+
+    async def _manda(self, codice: int, corpo: dict[str, Any]) -> None:
+        dati = json.dumps(corpo).encode()
+        self._canale.write(struct.pack("<II", codice, len(dati)) + dati)
+        await self._canale.drain()
+        codice, lungo = struct.unpack("<II", await self._lettore.readexactly(8))
+        risposta = json.loads(await self._lettore.readexactly(lungo))
+        if codice == 2 or risposta.get("evt") == "ERROR":
+            raise ConnectionError((risposta.get("data") or risposta).get("message"))
+
+    async def _apri(self) -> None:
+        loop = asyncio.get_running_loop()
+        for n in range(10):
+            lettore = asyncio.StreamReader()
+            protocollo = asyncio.StreamReaderProtocol(lettore)
+            try:
+                canale, _ = await loop.create_pipe_connection(
+                    lambda: protocollo, DISCORD_PIPE.format(n))
+            except OSError:
+                continue
+            self._lettore = lettore
+            self._canale = asyncio.StreamWriter(canale, protocollo, lettore, loop)
+            await self._manda(0, {"v": 1, "client_id": DISCORD_APP})
+            LOG.info("Discord collegato, stato attivo.")
+            return
+        raise ConnectionError("discord-ipc")
+
+    def chiudi(self) -> None:
+        if self._canale is not None:
+            self._canale.close()
+        self._canale = self._lettore = None
+
+    async def _mostra(self, nuova: dict[str, Any] | None) -> None:
+        if nuova is None:
+            self.chiudi()
+            return
+        if self._canale is None:
+            await self._apri()
+        await self._manda(1, {
+            "cmd": "SET_ACTIVITY", "nonce": str(time.time_ns()),
+            "args": {"pid": os.getpid(), "activity": {
+                **nuova, "created_at": int(time.time() * 1000)}},
+        })
+
+    async def segui(self) -> None:
+        vista, quando = None, 0.0
+        try:
+            while True:
+                try:
+                    if self._lettore and (self._lettore.at_eof() or self._lettore.exception()):
+                        self.chiudi()
+                        vista = None
+                    nuova = self.attivita()
+                    if nuova != vista or (nuova and time.monotonic() - quando >= DISCORD_OGNI):
+                        await asyncio.wait_for(self._mostra(nuova), 10)
+                        vista, quando = nuova, time.monotonic()
+                except Exception as exc:
+                    LOG.debug("Discord: %s", short_error(exc))
+                    self.chiudi()
+                    vista = None
+                await asyncio.sleep(5)
+        finally:
+            self.chiudi()
+
+
 def mock_state() -> State:
     agents = ["Jett", "Reyna", "Omen", "Sova", "Killjoy", "Chamber"]
     maps = ["Ascent", "Haven", "Lotus", "Split", "Sunset", "Abyss"]
@@ -3034,7 +3178,7 @@ def mock_state() -> State:
             "startedAt": int((time.time() - i * 5400) * 1000),
             "rrDelta": rng.randint(12, 26) if won else -rng.randint(10, 22),
         })
-    s = State(bridge="connected", mock=True)
+    s = State(bridge="connected", mock=True, discord=True if DISCORD_APP else None)
     s.account = {"name": "Sample", "tag": "EUW", "region": "eu"}
     s.live = {
         "loopState": "INGAME", "loopLabel": "In partita", "queue": "Competitive",
@@ -3165,7 +3309,7 @@ def build_app(tracker: Tracker,
             return web.json_response({"ok": False, "why": "host non ammesso"},
                                      status=403)
         if request.path in ("/ws", "/api/quit", "/api/henrik-key",
-                            "/api/refresh",
+                            "/api/refresh", "/api/discord",
                             "/api/update") and not origin_allowed(request):
             LOG.warning("Richiesta a %s bloccata, origine %s",
                         request.path, request.headers.get("Origin"))
@@ -3232,6 +3376,19 @@ def build_app(tracker: Tracker,
         return web.json_response({"ok": False, "why": "richiesta illeggibile",
                                   "whyEn": "unreadable request"}, status=400)
 
+    async def api_discord(_: web.Request) -> web.StreamResponse:
+        if tracker.state.discord is None:
+            return web.json_response({"ok": False}, status=400)
+        tracker.state.discord = not tracker.state.discord
+        with contextlib.suppress(OSError):
+            if tracker.state.discord:
+                DISCORD_OFF.unlink(missing_ok=True)
+            else:
+                DISCORD_OFF.parent.mkdir(parents=True, exist_ok=True)
+                DISCORD_OFF.touch()
+        await tracker.push()
+        return web.json_response({"ok": True})
+
     async def api_update(_: web.Request) -> web.StreamResponse:
         info = tracker.state.update or {}
         if info.get("state") in ("scarico", "installo", "riavvio"):
@@ -3250,6 +3407,7 @@ def build_app(tracker: Tracker,
 
     app.router.add_post("/api/quit", api_quit)
     app.router.add_post("/api/update", api_update)
+    app.router.add_post("/api/discord", api_discord)
     app.router.add_post("/api/henrik-key", api_henrik_key)
     app.router.add_get("/", index)
     app.router.add_get("/api/state", api_state)
@@ -3404,6 +3562,8 @@ async def run(port: int, mock: bool, history: int, open_browser: bool,
 
         if not mock:
             tasks.append(asyncio.create_task(boot()))
+            if DISCORD_APP:
+                tasks.append(asyncio.create_task(Discord(tracker).segui()))
 
         try:
             await stop.wait()

@@ -18,6 +18,14 @@
   <img src="docs/demo.gif" alt="VALO-READOUT showing live parties, ranked encounters, player stats and match history" width="100%">
 </p>
 
+<p align="center">
+  <img src="docs/discord.png" alt="Discord status with map, score, agent, party and rank" width="440">
+</p>
+
+<p align="center">
+  <b>Discord status included.</b> Your match, live on your profile.
+</p>
+
 ## Quick start
 
 1. Download `valo-readout.exe` from [Releases](https://github.com/DevHachiman/valo-readout/releases/latest).
@@ -31,16 +39,17 @@ If Windows shows *"Windows protected your PC"*, click **More info → Run anyway
 
 ## Features
 
-| | |
-|---|---|
-| **Full lobby** | Agent, level, rank, last act, peak, ranked games, k/d, ACS, HS and win rate of every player |
-| **Your side** | Attack or defense, already in agent select |
-| **Match server** | Frankfurt, Paris, London... |
-| **Players you met** | Open the encounter count to see past ranked games, maps, agents and results |
-| **Party** | Your party in the lobby and in game, marked with a shared color |
-| **Rank card** | Rank, RR, peak, act stats, top agent, best map |
-| **History, maps, acts** | Last 10 matches with RR, stats per map, every act you played |
-| **Local archive** | Every match it reads stays on your PC, even after Riot drops it |
+<table>
+  <tr><td><b>Full lobby</b></td><td>Agent, level, rank, last act, peak, ranked games, k/d, ACS, HS and win rate of every player</td></tr>
+  <tr><td><b>Your side</b></td><td>Attack or defense, already in agent select</td></tr>
+  <tr><td><b>Match server</b></td><td>Frankfurt, Paris, London...</td></tr>
+  <tr><td><b>Players you met</b></td><td>Open the encounter count to see past ranked games, maps, agents and results</td></tr>
+  <tr><td><b>Party</b></td><td>Your party in the lobby and in game, marked with a shared color</td></tr>
+  <tr><td><b>Discord status</b></td><td>Map, score, agent, party and rank on your Discord profile, with a button to turn it off</td></tr>
+  <tr><td><b>Rank card</b></td><td>Rank, RR, peak, act stats, top agent, best map</td></tr>
+  <tr><td><b>History, maps, acts</b></td><td>Last 10 matches with RR, stats per map, every act you played</td></tr>
+  <tr><td><b>Local archive</b></td><td>Every match it reads stays on your PC, even after Riot drops it</td></tr>
+</table>
 
 ## API key (optional)
 
